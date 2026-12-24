@@ -1,0 +1,890 @@
+{
+ "id": "3090D-03",
+ "batches": [
+  {
+   "batch": "texts",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "qwen36",
+     "language": 8,
+     "compliance": 9,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Рассогласование «если подходить... и соблюдая»; D — латинская буква."
+    },
+    {
+     "id": "T02",
+     "model": "qwen36",
+     "language": 6,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Опечатка «фону»; сомнительное утверждение о свойствах тормозной жидкости."
+    },
+    {
+     "id": "T03",
+     "model": "flashnext",
+     "language": 7,
+     "compliance": 9,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Ошибка «Отопительные сезон»; отдельные утверждения излишне категоричны."
+    },
+    {
+     "id": "T04",
+     "model": "qwen4_clean",
+     "language": 3,
+     "compliance": 8,
+     "usefulness": 7,
+     "style": 6,
+     "note": "Китайские иероглифы в «позволяет眼睛», ошибка «болятся»."
+    },
+    {
+     "id": "T05",
+     "model": "qwen4_clean",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Задание выполнено; мелкая шероховатость «замораживающая способность»."
+    },
+    {
+     "id": "T06",
+     "model": "cloud1214",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Структура и объём соблюдены, советы конкретные и практичные."
+    },
+    {
+     "id": "T07",
+     "model": "gemma",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Связный текст без нарушений; содержание местами общее."
+    },
+    {
+     "id": "T08",
+     "model": "gemma",
+     "language": 6,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Ошибка-повтор «аккумуляторного аккумулятора»; формат соблюдён."
+    },
+    {
+     "id": "T09",
+     "model": "cloud1214",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Повтор «ремни» и неудачная связка про тормозную систему."
+    },
+    {
+     "id": "T10",
+     "model": "qwen36",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Структура соблюдена; упрощение «два основных вида» спорно."
+    },
+    {
+     "id": "T11",
+     "model": "flashnext",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Ошибка согласования: «уровень антифриза... не замерзнет»."
+    },
+    {
+     "id": "T12",
+     "model": "gemma",
+     "language": 8,
+     "compliance": 9,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Повтор «Традиционные (традиционные увлажнители)»; вода превращается в «пыль»."
+    },
+    {
+     "id": "T13",
+     "model": "flashnext",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Текст связный, объём соблюдён; содержание довольно общее."
+    },
+    {
+     "id": "T14",
+     "model": "qwen4_clean",
+     "language": 2,
+     "compliance": 5,
+     "usefulness": 7,
+     "style": 5,
+     "note": "Вставки «вибриającej», «细菌ная», «Traditional», «lowest»; ошибка «о уровне»."
+    },
+    {
+     "id": "T15",
+     "model": "cloud1214",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Объём и стиль соблюдены, содержание полезное, но без деталей."
+    }
+   ],
+   "summary": {
+    "qwen36": {
+     "language": 7.67,
+     "compliance": 9.33,
+     "usefulness": 7.67,
+     "style": 8.0,
+     "avg": 8.17,
+     "n": 3
+    },
+    "flashnext": {
+     "language": 7.67,
+     "compliance": 9.67,
+     "usefulness": 8.0,
+     "style": 8.33,
+     "avg": 8.42,
+     "n": 3
+    },
+    "qwen4_clean": {
+     "language": 4.67,
+     "compliance": 7.67,
+     "usefulness": 7.67,
+     "style": 6.67,
+     "avg": 6.67,
+     "n": 3
+    },
+    "cloud1214": {
+     "language": 9.0,
+     "compliance": 10.0,
+     "usefulness": 8.33,
+     "style": 8.67,
+     "avg": 9.0,
+     "n": 3
+    },
+    "gemma": {
+     "language": 8.0,
+     "compliance": 9.67,
+     "usefulness": 7.67,
+     "style": 8.0,
+     "avg": 8.34,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "russian2",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "q36preview",
+     "language": 9,
+     "compliance": 6,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Объём заметно выше 600 слов; англицизм «картридж»; в целом полезно."
+    },
+    {
+     "id": "T02",
+     "model": "tc38bfast",
+     "language": 8,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Ошибка «длинные световые сутки» зимой; 128 слов, формат соблюдён."
+    },
+    {
+     "id": "T03",
+     "model": "tc38ultra",
+     "language": 9,
+     "compliance": 8,
+     "usefulness": 6,
+     "style": 8,
+     "note": "Объём на грани превышения; сильно занижена производительность увлажнителя."
+    },
+    {
+     "id": "T04",
+     "model": "vllm27bultra",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "159 слов, формат соблюдён; сомнительно про витамин D в пасмурную погоду."
+    },
+    {
+     "id": "T05",
+     "model": "agentsa1",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 9,
+     "note": "Некорректное «заправьте тормозную систему»; ровно 7 пунктов."
+    },
+    {
+     "id": "T06",
+     "model": "agentsa1",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "141 слово, формат и запреты соблюдены; содержательно ровно."
+    },
+    {
+     "id": "T07",
+     "model": "gemma",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "135 слов; неудачно «в сезон затишья», остальное корректно."
+    },
+    {
+     "id": "T08",
+     "model": "gemma",
+     "language": 8,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Повтор «традиционные»; вода превращается в «пыль»; формат соблюдён."
+    },
+    {
+     "id": "T09",
+     "model": "tc38ultra",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Противоречие о солнечном свете в пасмурную погоду; 124 слова."
+    },
+    {
+     "id": "T10",
+     "model": "tc38ultra",
+     "language": 7,
+     "compliance": 9,
+     "usefulness": 8,
+     "style": 7,
+     "note": "4-й пункт — назывной фрагмент, стиль не единый; 7 пунктов есть."
+    },
+    {
+     "id": "T11",
+     "model": "inkqe2",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "160 слов; отдельные формулировки вроде «контраст света» неудачны."
+    },
+    {
+     "id": "T12",
+     "model": "tc38bfast",
+     "language": 9,
+     "compliance": 8,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Англицизмы «гид», «картридж»; объём и 3 подзаголовка соблюдены."
+    },
+    {
+     "id": "T13",
+     "model": "vllm27bfast",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Неточность «коррозийных» вместо «коррозионных»; сильный список."
+    },
+    {
+     "id": "T14",
+     "model": "vllm27bfast",
+     "language": 7,
+     "compliance": 7,
+     "usefulness": 6,
+     "style": 7,
+     "note": "Объём ниже 450 слов; путаница метров с площадью; странные «компрессорные»."
+    },
+    {
+     "id": "T15",
+     "model": "q36preview",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 3,
+     "style": 8,
+     "note": "Критическая ошибка: зимнюю резину меняют на летнюю; прогрев — не подготовка."
+    },
+    {
+     "id": "T16",
+     "model": "agentsa1",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Объём и 3 подзаголовка соблюдены; полезный и ясный текст."
+    },
+    {
+     "id": "T17",
+     "model": "vllm27bfast",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "136 слов; стилистически чужеродно «ментальное здоровье», остальное нормально."
+    },
+    {
+     "id": "T18",
+     "model": "vllm27bultra",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 6,
+     "style": 8,
+     "note": "Ошибка: для зимы нужно менее вязкое масло, а не более вязкое."
+    },
+    {
+     "id": "T19",
+     "model": "gemma",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Тавтология «аккумуляторного аккумулятора»; остальные пункты корректны."
+    },
+    {
+     "id": "T20",
+     "model": "vllm27bultra",
+     "language": 7,
+     "compliance": 8,
+     "usefulness": 5,
+     "style": 8,
+     "note": "20 л/сут для спальни; «они оседают» о приборах; выдуман инверторный компрессор."
+    },
+    {
+     "id": "T21",
+     "model": "tc38bfast",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Мелкая неточность «коррозийных»; содержательно сильный список."
+    },
+    {
+     "id": "T22",
+     "model": "inkqe2",
+     "language": 9,
+     "compliance": 5,
+     "usefulness": 8,
+     "style": 8,
+     "note": "4 подзаголовка вместо 3, объём выше 600, англицизмы «таймер», «сервис»."
+    },
+    {
+     "id": "T23",
+     "model": "inkqe2",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 8,
+     "note": "Грамматическая ошибка «с лопата»; содержательно сильный список."
+    },
+    {
+     "id": "T24",
+     "model": "q36preview",
+     "language": 9,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Латинское D и сомнительное солнце в пасмурные дни; 159 слов."
+    }
+   ],
+   "summary": {
+    "q36preview": {
+     "language": 9.0,
+     "compliance": 8.33,
+     "usefulness": 6.0,
+     "style": 8.33,
+     "avg": 7.92,
+     "n": 3
+    },
+    "tc38bfast": {
+     "language": 8.67,
+     "compliance": 9.0,
+     "usefulness": 8.0,
+     "style": 8.67,
+     "avg": 8.59,
+     "n": 3
+    },
+    "tc38ultra": {
+     "language": 8.0,
+     "compliance": 9.0,
+     "usefulness": 7.0,
+     "style": 7.67,
+     "avg": 7.92,
+     "n": 3
+    },
+    "vllm27bultra": {
+     "language": 8.33,
+     "compliance": 9.33,
+     "usefulness": 6.0,
+     "style": 8.0,
+     "avg": 7.92,
+     "n": 3
+    },
+    "agentsa1": {
+     "language": 8.67,
+     "compliance": 10.0,
+     "usefulness": 8.0,
+     "style": 9.0,
+     "avg": 8.92,
+     "n": 3
+    },
+    "gemma": {
+     "language": 8.0,
+     "compliance": 9.67,
+     "usefulness": 7.67,
+     "style": 8.0,
+     "avg": 8.34,
+     "n": 3
+    },
+    "inkqe2": {
+     "language": 8.33,
+     "compliance": 8.33,
+     "usefulness": 8.33,
+     "style": 8.0,
+     "avg": 8.25,
+     "n": 3
+    },
+    "vllm27bfast": {
+     "language": 8.0,
+     "compliance": 9.0,
+     "usefulness": 7.67,
+     "style": 8.0,
+     "avg": 8.17,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "russian3",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "gemma",
+     "language": 7,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Повтор «традиционные», неточность «мелкая пыль», размытое правило производительности."
+    },
+    {
+     "id": "T02",
+     "model": "gemma",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Объём и формат соблюдены; рассуждения полезны, но местами общие и шаблонные."
+    },
+    {
+     "id": "T03",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Объём соблюдён; спорно, что зимний воздух всегда чище летнего."
+    },
+    {
+     "id": "T04",
+     "model": "qwen4_th",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Строчная буква в пункте 4; последний пункт перегружен и сомнителен."
+    },
+    {
+     "id": "T05",
+     "model": "q27ultra_th",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 6,
+     "style": 7,
+     "note": "«Летняя антифризная жидкость» и странное обоснование про выхлоп в гараже."
+    },
+    {
+     "id": "T06",
+     "model": "qwen4_th",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Объём и формат соблюдены; конкретные советы, естественный язык."
+    },
+    {
+     "id": "T07",
+     "model": "qwen4_th",
+     "language": 2,
+     "compliance": 4,
+     "usefulness": 6,
+     "style": 3,
+     "note": "Вставки sometimes, television, regularной нарушают запрет; текст местами сломан."
+    },
+    {
+     "id": "T08",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 6,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Меньше 450 слов, англицизм «картридж», сомнительные утверждения о колонных моделях."
+    },
+    {
+     "id": "T09",
+     "model": "gemma",
+     "language": 5,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Тавтология «аккумуляторного аккумулятора»; остальные пункты корректны, но общие."
+    }
+   ],
+   "summary": {
+    "gemma": {
+     "language": 7.0,
+     "compliance": 9.67,
+     "usefulness": 7.33,
+     "style": 7.33,
+     "avg": 7.83,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "language": 8.33,
+     "compliance": 8.67,
+     "usefulness": 7.0,
+     "style": 7.67,
+     "avg": 7.92,
+     "n": 3
+    },
+    "qwen4_th": {
+     "language": 6.67,
+     "compliance": 8.0,
+     "usefulness": 7.33,
+     "style": 6.33,
+     "avg": 7.08,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "russian4",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "qwen4_th",
+     "language": 2,
+     "compliance": 6,
+     "usefulness": 8,
+     "style": 4,
+     "note": "Битые вкрапления: sometimes, television, иregularной; объём и структура в норме."
+    },
+    {
+     "id": "T02",
+     "model": "qwen4ar_th",
+     "language": 3,
+     "compliance": 8,
+     "usefulness": 8,
+     "style": 5,
+     "note": "Китайский символ «半», ошибки «нужна», «в всей», «включает и выключается»."
+    },
+    {
+     "id": "T03",
+     "model": "gemma",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Связно, 135 слов; польза описана общо, есть шаблонные фразы."
+    },
+    {
+     "id": "T04",
+     "model": "qwen4ar_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "134 слова, связно; отдельные утверждения упрощены, но текст полезен."
+    },
+    {
+     "id": "T05",
+     "model": "gemma",
+     "language": 8,
+     "compliance": 9,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Повтор «традиционные», вода превращается в «мелкую пыль»; совет расплывчат."
+    },
+    {
+     "id": "T06",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "124 слова; спорны утверждения об эндорфинах и «чистом» зимнем воздухе."
+    },
+    {
+     "id": "T07",
+     "model": "q27ultra_th",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "7 пунктов соблюдены; «антифризная жидкость» и совет по выхлопу сомнительны."
+    },
+    {
+     "id": "T08",
+     "model": "qwen4ar_th",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 7,
+     "note": "7 пунктов; ошибки «резинки дверей», «отопление зеркал», спорный набор в багажнике."
+    },
+    {
+     "id": "T09",
+     "model": "gemma",
+     "language": 6,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "7 пунктов; тавтология «аккумуляторного аккумулятора», остальное корректно."
+    },
+    {
+     "id": "T10",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 8,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Структура и советы хороши; англицизм «картридж», спорно «полностью убивают»."
+    },
+    {
+     "id": "T11",
+     "model": "qwen4_th",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "7 пунктов; строчная «залейте», разговорное «дворников», неуклюжее «запасите...»."
+    },
+    {
+     "id": "T12",
+     "model": "qwen4_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "141 слово, связно и естественно; отдельные утверждения упрощены."
+    }
+   ],
+   "summary": {
+    "qwen4_th": {
+     "language": 6.33,
+     "compliance": 8.67,
+     "usefulness": 7.67,
+     "style": 6.67,
+     "avg": 7.33,
+     "n": 3
+    },
+    "qwen4ar_th": {
+     "language": 6.33,
+     "compliance": 9.33,
+     "usefulness": 8.0,
+     "style": 6.67,
+     "avg": 7.58,
+     "n": 3
+    },
+    "gemma": {
+     "language": 7.67,
+     "compliance": 9.67,
+     "usefulness": 7.0,
+     "style": 7.33,
+     "avg": 7.92,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "language": 8.33,
+     "compliance": 9.33,
+     "usefulness": 7.33,
+     "style": 7.67,
+     "avg": 8.16,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "russian5",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 9,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Объём на нижней границе; англицизм «картридж»; в остальном сильно."
+    },
+    {
+     "id": "T02",
+     "model": "agentsa1_th2",
+     "language": 8,
+     "compliance": 5,
+     "usefulness": 6,
+     "style": 6,
+     "note": "Объём около 400 слов вместо 450; рубленый стиль, путаница единиц."
+    },
+    {
+     "id": "T03",
+     "model": "agentsa1_off",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "«Слышание тишины», «яркое солнце в пасмурный день»; штампы."
+    },
+    {
+     "id": "T04",
+     "model": "agentsa1_th2",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Чисто и по делу; немного общих фраз, объём в норме."
+    },
+    {
+     "id": "T05",
+     "model": "agentsa1_off",
+     "language": 9,
+     "compliance": 9,
+     "usefulness": 8,
+     "style": 9,
+     "note": "«Сухой пар» и «гигростат — датчик» неточны; есть «картридж»."
+    },
+    {
+     "id": "T06",
+     "model": "qwen4ar_th",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "«Шум снега» и «на улице легче засыпать» звучат неловко."
+    },
+    {
+     "id": "T07",
+     "model": "qwen4ar_th",
+     "language": 7,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 8,
+     "note": "Ошибки: «отопление зеркал», «резинки дверей», «антикоррозийной»."
+    },
+    {
+     "id": "T08",
+     "model": "agentsa1_th2",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Формат соблюдён; советы полезные, но пункт про лампы избыточен."
+    },
+    {
+     "id": "T09",
+     "model": "agentsa1_off",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Формат и язык в норме; советы конкретны, но местами общие."
+    },
+    {
+     "id": "T10",
+     "model": "qwen4ar_th",
+     "language": 5,
+     "compliance": 8,
+     "usefulness": 6,
+     "style": 6,
+     "note": "Китайский символ «半», ошибки «нужна влаги», «в всей»; неверный расчёт."
+    },
+    {
+     "id": "T11",
+     "model": "q27ultra_th",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Первый пункт ошибочен: антифриз не делят на летний и зимний."
+    },
+    {
+     "id": "T12",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "Хорошо, но «наибольшую пользу» и «чистее» — спорные обобщения."
+    }
+   ],
+   "summary": {
+    "q27ultra_th": {
+     "language": 8.67,
+     "compliance": 9.67,
+     "usefulness": 8.0,
+     "style": 8.33,
+     "avg": 8.67,
+     "n": 3
+    },
+    "agentsa1_th2": {
+     "language": 8.67,
+     "compliance": 8.33,
+     "usefulness": 7.33,
+     "style": 7.67,
+     "avg": 8.0,
+     "n": 3
+    },
+    "agentsa1_off": {
+     "language": 8.67,
+     "compliance": 9.67,
+     "usefulness": 7.67,
+     "style": 8.33,
+     "avg": 8.59,
+     "n": 3
+    },
+    "qwen4ar_th": {
+     "language": 6.67,
+     "compliance": 9.33,
+     "usefulness": 7.67,
+     "style": 7.33,
+     "avg": 7.75,
+     "n": 3
+    }
+   }
+  }
+ ]
+}

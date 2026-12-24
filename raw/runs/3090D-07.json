@@ -1,0 +1,141 @@
+{
+ "id": "3090D-07",
+ "runs": {
+  "qwen38_27b_ultrafast-med": {
+   "file": "3090D-07-qwen38_27b_ultrafast-med.json",
+   "model": "qwen3.8-27b",
+   "mode": "medium",
+   "thinking_enabled": true,
+   "equivalent_score_150": 142,
+   "passed": 72,
+   "total": 75,
+   "systematic": 3,
+   "retried_scenarios": 4,
+   "duration_s": 246.653158,
+   "packs": {
+    "toolcall-15": 14,
+    "instructfollow-15": 15,
+    "structoutput-15": 14,
+    "dataextract-15": 14,
+    "reasonmath-15": 15
+   }
+  },
+  "qwen38_27b_ultrafast-bugfind": {
+   "file": "3090D-07-qwen38_27b_ultrafast-bugfind.json",
+   "model": "qwen3.8-27b",
+   "mode": "custom",
+   "thinking_enabled": true,
+   "equivalent_score_150": 150,
+   "passed": 15,
+   "total": 15,
+   "systematic": 0,
+   "retried_scenarios": 0,
+   "duration_s": 142.803304,
+   "packs": {
+    "bugfind-15": 15
+   }
+  },
+  "qwen4_int4_denseint8-med": {
+   "file": "3090D-07-qwen4_int4_denseint8-med.json",
+   "model": "qwen4-35b-a3b",
+   "mode": "medium",
+   "thinking_enabled": true,
+   "equivalent_score_150": 128,
+   "passed": 69,
+   "total": 75,
+   "systematic": 6,
+   "retried_scenarios": 11,
+   "duration_s": 110.711442,
+   "packs": {
+    "toolcall-15": 13,
+    "instructfollow-15": 14,
+    "structoutput-15": 14,
+    "dataextract-15": 13,
+    "reasonmath-15": 15
+   }
+  },
+  "qwen4_int4_denseint8-bugfind": {
+   "file": "3090D-07-qwen4_int4_denseint8-bugfind.json",
+   "model": "qwen4-35b-a3b",
+   "mode": "custom",
+   "thinking_enabled": true,
+   "equivalent_score_150": 140,
+   "passed": 15,
+   "total": 15,
+   "systematic": 0,
+   "retried_scenarios": 1,
+   "duration_s": 95.427649,
+   "packs": {
+    "bugfind-15": 15
+   }
+  },
+  "qwen4_autoround_w4a16-med": {
+   "file": "3090D-07-qwen4_autoround_w4a16-med.json",
+   "model": "qwen4-35b-a3b",
+   "mode": "medium",
+   "thinking_enabled": true,
+   "equivalent_score_150": 126,
+   "passed": 69,
+   "total": 75,
+   "systematic": 6,
+   "retried_scenarios": 12,
+   "duration_s": 113.142924,
+   "packs": {
+    "toolcall-15": 13,
+    "instructfollow-15": 15,
+    "structoutput-15": 14,
+    "dataextract-15": 12,
+    "reasonmath-15": 15
+   }
+  },
+  "qwen4_autoround_w4a16-bugfind": {
+   "file": "3090D-07-qwen4_autoround_w4a16-bugfind.json",
+   "model": "qwen4-35b-a3b",
+   "mode": "custom",
+   "thinking_enabled": true,
+   "equivalent_score_150": 140,
+   "passed": 15,
+   "total": 15,
+   "systematic": 0,
+   "retried_scenarios": 1,
+   "duration_s": 95.72625,
+   "packs": {
+    "bugfind-15": 15
+   }
+  },
+  "agentsa1_fp8_dynamic-med": {
+   "file": "3090D-07-agentsa1_fp8_dynamic-med.json",
+   "model": "agents-a1",
+   "mode": "medium",
+   "thinking_enabled": true,
+   "equivalent_score_150": 144,
+   "passed": 72,
+   "total": 75,
+   "systematic": 3,
+   "retried_scenarios": 2,
+   "duration_s": 1603.833716,
+   "packs": {
+    "toolcall-15": 15,
+    "instructfollow-15": 15,
+    "structoutput-15": 14,
+    "dataextract-15": 14,
+    "reasonmath-15": 14
+   }
+  },
+  "agentsa1_fp8_dynamic-bugfind": {
+   "file": "3090D-07-agentsa1_fp8_dynamic-bugfind.json",
+   "model": "agents-a1",
+   "mode": "custom",
+   "thinking_enabled": true,
+   "equivalent_score_150": 120,
+   "passed": 12,
+   "total": 15,
+   "systematic": 3,
+   "retried_scenarios": 2,
+   "duration_s": 321.927409,
+   "packs": {
+    "bugfind-15": 12
+   }
+  }
+ }
+}

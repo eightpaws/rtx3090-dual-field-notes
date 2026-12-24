@@ -1,0 +1,233 @@
+{
+ "id": "3090D-02",
+ "sampling": "bench.sh defaults: temperature 0.6, top_p 0.95, top_k 20; decode tok/s = engine/client median of n runs",
+ "lanes": [
+  {
+   "lane": "vllm qwen3.8-27b dual fast (MTP n=4)",
+   "engine": "vLLM 0.34.0",
+   "port": 8113,
+   "ctx": 262144,
+   "ours": {
+    "narr": 89.75,
+    "code": 120.87
+   },
+   "club": {
+    "narr": 74.9,
+    "code": 103.5
+   },
+   "delta_pct": {
+    "narr": 20,
+    "code": 17
+   }
+  },
+  {
+   "lane": "vllm qwen3.8-27b dual ultrafast (AutoRound INT4 + DFlash2 n=7)",
+   "engine": "vLLM 0.35.0",
+   "port": 8101,
+   "ctx": 262144,
+   "ours": {
+    "narr": 111.98,
+    "code": 201.89
+   },
+   "club": {
+    "narr": 132.1,
+    "code": 227.4,
+    "shipped": {
+     "narr": 122.7,
+     "code": 219.5
+    }
+   },
+   "delta_pct": {
+    "narr": -15,
+    "code": -11
+   },
+   "vram_gib_per_card": 20.4
+  },
+  {
+   "lane": "vllm thinkingcap-38-27b dual fast (MTP)",
+   "engine": "vLLM 0.34.0",
+   "port": 8155,
+   "ours": {
+    "narr": 85.31,
+    "code": 119.7
+   },
+   "club": {
+    "narr": 74.0,
+    "code": 101.0
+   },
+   "delta_pct": {
+    "narr": 15,
+    "code": 18
+   }
+  },
+  {
+   "lane": "vllm thinkingcap-38-27b dual ultrafast (DFlash2)",
+   "engine": "vLLM 0.34.0",
+   "port": 8157,
+   "ours": {
+    "narr": 106.04,
+    "code": 188.52
+   },
+   "club": {
+    "narr": 108.3,
+    "code": 198.9
+   },
+   "delta_pct": {
+    "narr": -2,
+    "code": -5
+   }
+  },
+  {
+   "lane": "vllm agents-a1 dual fp8-dynamic",
+   "engine": "vLLM 0.34.0",
+   "port": 8072,
+   "ctx": 262144,
+   "ours": {
+    "narr": 146.88,
+    "code": 143.86,
+    "cv_pct": {
+     "narr": 3.6,
+     "code": 3.4
+    },
+    "ttft_ms": 163,
+    "prefill_10k": 5095,
+    "prefill_90k": 3918,
+    "vram_mib_per_card": 22556,
+    "kv_pool_tokens": 482264
+   },
+   "club": {
+    "narr": 150.9,
+    "code": 149.6
+   },
+   "delta_pct": {
+    "narr": -3,
+    "code": -4
+   },
+   "note": "earlier run at MAX_MODEL_LEN=65536 / util 0.85 gave 149.09 / 147.56; default 262144 / 0.92 booted after the weights were served fresh"
+  },
+  {
+   "lane": "qengine qwen4-35b-a3b dual INT4-DenseINT8 (MTP + DFlash2)",
+   "engine": "QEngine 2.6.2-vision",
+   "port": 8233,
+   "ctx": 262144,
+   "ours": {
+    "narr": 306.43,
+    "code": 477.02,
+    "ttft_ms": {
+     "narr": 55,
+     "code": 65
+    },
+    "prefill_10k": 6633,
+    "prefill_90k": 8632,
+    "vram_mib_per_card": 23112,
+    "accept_len_mean": 2.615,
+    "accept_len_max": 4.16
+   },
+   "club": {
+    "narr": 363.62,
+    "code": 550.03,
+    "row": "1.7.2+DFlash2+MTP, 2x3090, 260/240 W"
+   },
+   "delta_pct": {
+    "narr": -15.7,
+    "code": -13.3
+   },
+   "note": "QEngine#60 two-card corruption warning in FLASH_PAR=tp (rare mode)"
+  },
+  {
+   "lane": "qengine qwen4-35b-a3b dual AutoRound W4A16 (MTP)",
+   "engine": "QEngine 2.6.2-vision",
+   "port": 8238,
+   "ctx": 262144,
+   "ours": {
+    "narr": 317.25,
+    "code": 511.69,
+    "prefill_short": 702.61,
+    "prefill_deep": 7050.91,
+    "vram_mib_per_card": 23068,
+    "accept_len_mean": 2.674,
+    "p2p": "refused"
+   },
+   "club": {
+    "narr": 418.85,
+    "code": 611.94,
+    "row": "qengine/qwen4-35b-a3b-dual-autoround (with NVLink, 390 W)"
+   },
+   "delta_pct": {
+    "narr": -24.3,
+    "code": -16.4
+   }
+  },
+  {
+   "lane": "qengine qwen3.8-flash-next dual INT4 + MTP",
+   "engine": "QEngine 2.6.2-vision",
+   "port": 8198,
+   "ctx": 262144,
+   "ours": {
+    "narr": 139.29,
+    "code": 164.37,
+    "ttft_ms": {
+     "narr": 172,
+     "code": 125
+    },
+    "prefill_10k": 2350,
+    "prefill_90k": 2181.6,
+    "host_ram": {
+     "experts_gb": 31.7,
+     "ngram_pinned_gb": 51.8,
+     "rss_gb": 88,
+     "mem_available_gb": 15
+    },
+    "boot_s": 769
+   },
+   "club": {
+    "narr": 163.95,
+    "code": 170.6,
+    "row": "2x3090, 230 W, P2P on"
+   },
+   "delta_pct": {
+    "narr": -15.0,
+    "code": -3.7
+   }
+  },
+  {
+   "lane": "qengine inkling-2-mini single (DSpark, 1 GPU)",
+   "engine": "QEngine 2.6.2-vision",
+   "port": 8231,
+   "ctx": 122848,
+   "ours": {
+    "narr": 134.56,
+    "code": 184.31
+   },
+   "club": null
+  },
+  {
+   "lane": "vllm qwen3.6-35b-a3b autoround single preview (1 GPU)",
+   "engine": "vLLM 0.34.0",
+   "port": 8050,
+   "ours": {
+    "narr": 152.82,
+    "code": 152.79
+   },
+   "club": {
+    "narr": 178.5,
+    "code": 173.7,
+    "row": "fp8 dual reference (no single AutoRound row)"
+   }
+  },
+  {
+   "lane": "vllm gemma-4-26b-a4b AWQ dual",
+   "engine": "vLLM",
+   "port": 8000,
+   "ours": {
+    "narr": 207.5,
+    "code": 271.1,
+    "ttft_ms": 32,
+    "n": 3,
+    "prefill_probe": 0
+   },
+   "club": null,
+   "note": "local baseline lane, not a club slug"
+  }
+ ]
+}

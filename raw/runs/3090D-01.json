@@ -1,0 +1,21 @@
+{
+ "id": "3090D-01",
+ "gpus": "2x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6 (sm_86), no NVLink",
+ "link": "PCIe x16 + x16; peer-to-peer REFUSED by the driver/VM; all-reduce staged through pinned host memory, prefill host-staged; host-to-card link 13.1 GB/s",
+ "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282 4-channel host, 104.1 GiB RAM visible (106 GiB after reboot), Ubuntu 24.04",
+ "driver": "595.112.07 (CUDA 13.2), upgraded from 580.196.11 to satisfy the QEngine image (cuda>=13.1)",
+ "weights_root": "/srv/media/models-dl/club3090 on a ZFS raidz2 pool, mounted over NFS (HDD)",
+ "engines": {
+  "vllm": "vllm/vllm-openai:v0.34.0 (and vLLM 0.35.0 in venv for the qwen3.8-27b ultrafast service)",
+  "qengine": "ghcr.io/bpx03/qengine:2.6.2-vision",
+  "strata": "ghcr.io/niko1221/strata@sha256:64495e6e6cf18ee9bcb4b896436e229e43ecaa743746e45ed87aa81a2532092f (0.2.38)",
+  "comfyui": "ComfyUI 0.47.0 (/opt/ComfyUI) for studio lanes"
+ },
+ "method": {
+  "speed": "club-3090 scripts/bench.sh: narrative 1000 tokens and code 800 tokens, n=5 (RUNS=3, PREFILL_PROBE=0 for some lanes), 3 warmups; prefill probe 10K and 90K",
+  "russian_writing": "ru_suite.py, 6 tasks: ru_short (120-160 words), ru_instr (7 exact bullets), article (450-600 words), code1 merge_intervals, code2 LRUCache O(1), code3 find_peak bugfix; temp 0.6, top_p 0.9, presence_penalty 0",
+  "quality_packs": "club-3090 scripts/quality-test.sh: --medium (5 packs x 15 = 75 deterministic scenarios) and --pack bugfind-15 (15 real bug-repair tasks in a Docker sandbox), --enable-thinking, pass@k k=3, equivalent_score_150",
+  "blind_judge": "cloud deepseek-v4.1-flash-1214 (routerai), temp 0, labels randomized and blinded, judge's own answer included anonymously; 1-10 scores per criterion; 3 tasks per batch; only same-batch numbers are comparable",
+  "judge_noise": "batch-to-batch spread of the same model reaches +-0.5 to +-1.0 (agents-a1: 8.92 in russian2, 8.59 in russian5; q27ultra_th: 7.92 in russian3, 8.67 in russian5)"
+ }
+}

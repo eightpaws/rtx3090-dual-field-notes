@@ -1,0 +1,54 @@
+{
+ "id": "3090D-05",
+ "builds": [
+  {
+   "name": "qwen4_int4_denseint8",
+   "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT8-QEngine @4e1657809ec6988422a95d03cbc9455884a6beb8",
+   "engine": "QEngine 2.6.2-vision, MTP + DFlash2, port 8233",
+   "judge_ru_avg": {
+    "texts_nothink": 6.67,
+    "russian3_think": 7.08,
+    "russian4_think": 7.33
+   },
+   "language": {
+    "texts_nothink": 4.7,
+    "russian3_think": 6.67,
+    "russian4_think": 6.33
+   }
+  },
+  {
+   "name": "qwen4_autoround_w4a16",
+   "weights": "wasifb/Qwen4-35B-A3B-AutoRound-W4A16 @94890df033ac16534955285550e784ce76967b57",
+   "engine": "QEngine 2.6.2-vision, converted in 208 s, ngram_int8.safetensors 20.8 GB, MTP accept 2.674, port 8238",
+   "judge_ru_avg": {
+    "russian4_think": 7.58,
+    "russian5_think": 7.75
+   },
+   "language": {
+    "russian4_think": 6.33,
+    "russian5_think": 6.67
+   }
+  }
+ ],
+ "corruption_evidence": [
+  {
+   "kind": "CJK character inside a Russian word",
+   "example": "U+534A inserted in the middle of the word for 'half a metre' (article, thinking off and thinking on)"
+  },
+  {
+   "kind": "CJK characters inside Russian words",
+   "example": "U+773C U+775B ('eyes') appended to a Russian verb in ru_short and article (thinking off)"
+  },
+  {
+   "kind": "Latin/Polish-looking fragments",
+   "example": "words ending in '-ajacej', plus the English words 'Traditional', 'lowest', 'sometimes', 'television' inside Russian sentences"
+  },
+  {
+   "kind": "counts in ru_suite (see 3090D-06)",
+   "example": "int4-denseint8 thinking off: 2 CJK in ru_short, 2 CJK + 1 Latin in article; thinking on: 2 Latin in article; autoround thinking on: 1 CJK in article"
+  }
+ ],
+ "sampling_note": "Engine-default presence_penalty 1.5 made the corruption much worse and made the LRUCache code test fail; all runs here use presence_penalty=0 (temp 0.6, top_p 0.9).",
+ "club_note": "club-3090 lists QEngine#60 as a rare two-card corruption mode with FLASH_PAR=tp; the corruption here reproduces in plain single requests in both quant builds.",
+ "conclusion": "The Russian corruption is not specific to the INT4-DenseINT8 quantization: AutoRound W4A16 shows the same CJK/Latin insertions and a language score of 6.3-6.7 out of 10."
+}

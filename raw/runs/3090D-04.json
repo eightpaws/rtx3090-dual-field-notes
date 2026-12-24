@@ -1,0 +1,698 @@
+{
+ "id": "3090D-04",
+ "batches": [
+  {
+   "batch": "codes",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "cloud1214",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого массива; пустой массив не обработан."
+    },
+    {
+     "id": "C02",
+     "model": "cloud1214",
+     "correctness": 6,
+     "quality": 9,
+     "note": "Не объединяет смежные интервалы: условие start <= last_end не учитывает разрыв 1."
+    },
+    {
+     "id": "C03",
+     "model": "qwen36",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно, добавлена проверка пустого массива."
+    },
+    {
+     "id": "C04",
+     "model": "qwen4_clean",
+     "correctness": 6,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы; сортирует входной список in-place."
+    },
+    {
+     "id": "C05",
+     "model": "qwen4_clean",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого массива; пустой массив не обработан."
+    },
+    {
+     "id": "C06",
+     "model": "flashnext",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого массива; пустой массив не обработан."
+    },
+    {
+     "id": "C07",
+     "model": "qwen4_clean",
+     "correctness": 9,
+     "quality": 9,
+     "note": "O(1), но при capacity=0 put падает на sentinel-узле."
+    },
+    {
+     "id": "C08",
+     "model": "qwen36",
+     "correctness": 9,
+     "quality": 8,
+     "note": "O(1), но при capacity=0 удаляется sentinel-узел и возможен сбой."
+    },
+    {
+     "id": "C09",
+     "model": "qwen36",
+     "correctness": 6,
+     "quality": 9,
+     "note": "Не объединяет смежные интервалы: условие current[0] <= last[1]."
+    },
+    {
+     "id": "C10",
+     "model": "flashnext",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы, учитывая +1."
+    },
+    {
+     "id": "C11",
+     "model": "gemma",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого массива; пустой массив не обработан."
+    },
+    {
+     "id": "C12",
+     "model": "cloud1214",
+     "correctness": 10,
+     "quality": 10,
+     "note": "Корректный O(1) LRU, есть защита capacity<=0."
+    },
+    {
+     "id": "C13",
+     "model": "gemma",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректный O(1); вспомогательные методы без аннотаций."
+    },
+    {
+     "id": "C14",
+     "model": "gemma",
+     "correctness": 6,
+     "quality": 10,
+     "note": "Не объединяет смежные интервалы при start=last_end+1."
+    },
+    {
+     "id": "C15",
+     "model": "flashnext",
+     "correctness": 3,
+     "quality": 5,
+     "note": "Не O(1): list.remove и pop(0) дают O(n)."
+    }
+   ],
+   "summary": {
+    "cloud1214": {
+     "correctness": 8.33,
+     "quality": 9.0,
+     "avg": 8.66,
+     "n": 3
+    },
+    "qwen36": {
+     "correctness": 8.33,
+     "quality": 8.67,
+     "avg": 8.5,
+     "n": 3
+    },
+    "qwen4_clean": {
+     "correctness": 8.0,
+     "quality": 8.33,
+     "avg": 8.16,
+     "n": 3
+    },
+    "flashnext": {
+     "correctness": 7.33,
+     "quality": 7.33,
+     "avg": 7.33,
+     "n": 3
+    },
+    "gemma": {
+     "correctness": 8.33,
+     "quality": 8.67,
+     "avg": 8.5,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "codes2",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "tc38bfast",
+     "correctness": 5,
+     "quality": 7,
+     "note": "Не объединяет смежные (start==end+1); сортирует входной список на месте."
+    },
+    {
+     "id": "C02",
+     "model": "tc38bfast",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C03",
+     "model": "vllm27bfast",
+     "correctness": 5,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы: нужно start <= last_end + 1."
+    },
+    {
+     "id": "C04",
+     "model": "inkqe2",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C05",
+     "model": "inkqe2",
+     "correctness": 5,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы: нужно start <= last_end + 1."
+    },
+    {
+     "id": "C06",
+     "model": "gemma",
+     "correctness": 5,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы; иначе корректно, типизация есть."
+    },
+    {
+     "id": "C07",
+     "model": "gemma",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректный O(1); у вспомогательных методов нет аннотаций типов."
+    },
+    {
+     "id": "C08",
+     "model": "vllm27bfast",
+     "correctness": 4,
+     "quality": 4,
+     "note": "O(n) из-за list.remove/insert; при capacity=0 pop из пустого списка."
+    },
+    {
+     "id": "C09",
+     "model": "tc38ultra",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Верно объединяет смежные, но сортирует входной список на месте."
+    },
+    {
+     "id": "C10",
+     "model": "agentsa1",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C11",
+     "model": "vllm27bultra",
+     "correctness": 8,
+     "quality": 8,
+     "note": "O(1), но при capacity=0 новый put вызывает popitem из пустого."
+    },
+    {
+     "id": "C12",
+     "model": "gemma",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C13",
+     "model": "tc38ultra",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C14",
+     "model": "q36preview",
+     "correctness": 5,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы; использует List/Tuple вместо требуемых аннотаций."
+    },
+    {
+     "id": "C15",
+     "model": "vllm27bfast",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C16",
+     "model": "agentsa1",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Верно обрабатывает смежные; сигнатура через List/Tuple, а не list/tuple."
+    },
+    {
+     "id": "C17",
+     "model": "q36preview",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C18",
+     "model": "tc38bfast",
+     "correctness": 8,
+     "quality": 7,
+     "note": "O(1), но при capacity=0 удаляет отсутствующий 'tail' из cache."
+    },
+    {
+     "id": "C19",
+     "model": "tc38ultra",
+     "correctness": 4,
+     "quality": 5,
+     "note": "O(n) из-за remove/pop(0); при capacity=0 IndexError."
+    },
+    {
+     "id": "C20",
+     "model": "inkqe2",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректный O(1), capacity=0 обработан; у put нет аннотаций."
+    },
+    {
+     "id": "C21",
+     "model": "q36preview",
+     "correctness": 4,
+     "quality": 5,
+     "note": "O(n) из-за remove/pop(0); при capacity=0 IndexError."
+    },
+    {
+     "id": "C22",
+     "model": "vllm27bultra",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректный поиск; пустой массив не обработан; нет аннотаций и docstring."
+    },
+    {
+     "id": "C23",
+     "model": "agentsa1",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректный O(1), capacity=0 обработан; Node объявлен после класса."
+    },
+    {
+     "id": "C24",
+     "model": "vllm27bultra",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы."
+    }
+   ],
+   "summary": {
+    "tc38bfast": {
+     "correctness": 7.33,
+     "quality": 7.0,
+     "avg": 7.17,
+     "n": 3
+    },
+    "vllm27bfast": {
+     "correctness": 6.0,
+     "quality": 6.33,
+     "avg": 6.17,
+     "n": 3
+    },
+    "inkqe2": {
+     "correctness": 8.0,
+     "quality": 7.67,
+     "avg": 7.83,
+     "n": 3
+    },
+    "gemma": {
+     "correctness": 8.0,
+     "quality": 7.67,
+     "avg": 7.83,
+     "n": 3
+    },
+    "tc38ultra": {
+     "correctness": 7.33,
+     "quality": 6.33,
+     "avg": 6.83,
+     "n": 3
+    },
+    "agentsa1": {
+     "correctness": 9.67,
+     "quality": 7.67,
+     "avg": 8.67,
+     "n": 3
+    },
+    "vllm27bultra": {
+     "correctness": 9.0,
+     "quality": 8.0,
+     "avg": 8.5,
+     "n": 3
+    },
+    "q36preview": {
+     "correctness": 6.0,
+     "quality": 6.67,
+     "avg": 6.33,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "codes3",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "gemma",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы; краткий docstring, аннотации есть."
+    },
+    {
+     "id": "C02",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректно исправлено, пустой массив обработан; нет аннотаций типов."
+    },
+    {
+     "id": "C03",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 10,
+     "note": "Корректно, хорошо документировано, примеры и аннотации присутствуют."
+    },
+    {
+     "id": "C04",
+     "model": "q27ultra_th",
+     "correctness": 7,
+     "quality": 6,
+     "note": "На непустом массиве работает, но на пустом возникает IndexError; громоздкое условие."
+    },
+    {
+     "id": "C05",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректный O(1) LRU; лишние __len__ и __contains__, не запрошенные условием."
+    },
+    {
+     "id": "C06",
+     "model": "gemma",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректный O(1) LRU; публичный Node без slots, нет проверки capacity."
+    },
+    {
+     "id": "C07",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректный O(1) LRU с slots; нет проверки положительности capacity."
+    },
+    {
+     "id": "C08",
+     "model": "gemma",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Убывающий массив исправлен; пустой массив не обработан, будет IndexError."
+    },
+    {
+     "id": "C09",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректно; избыточные list-преобразования и менее чистый код."
+    }
+   ],
+   "summary": {
+    "gemma": {
+     "correctness": 9.67,
+     "quality": 8.33,
+     "avg": 9.0,
+     "n": 3
+    },
+    "qwen4_th": {
+     "correctness": 10.0,
+     "quality": 9.0,
+     "avg": 9.5,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "correctness": 9.0,
+     "quality": 7.67,
+     "avg": 8.34,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "codes4",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "qwen4ar_th",
+     "correctness": 10,
+     "quality": 10,
+     "note": "Корректно, O(1), аккуратные аннотации и обработка capacity."
+    },
+    {
+     "id": "C02",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Исправлено, есть проверка пустого массива; без аннотаций и docstring."
+    },
+    {
+     "id": "C03",
+     "model": "qwen4ar_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и касающиеся интервалы; хороший docstring."
+    },
+    {
+     "id": "C04",
+     "model": "q27ultra_th",
+     "correctness": 8,
+     "quality": 7,
+     "note": "Работает на непустых, но падает на пустом массиве; лишний guard."
+    },
+    {
+     "id": "C05",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 7,
+     "note": "Корректно, но docstring минимальный и внутренние типы не аннотированы."
+    },
+    {
+     "id": "C06",
+     "model": "agentsa1",
+     "correctness": 9,
+     "quality": 7,
+     "note": "Корректно для положительной capacity; нет аннотаций методов и валидации."
+    },
+    {
+     "id": "C07",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 10,
+     "note": "Корректно, подробный docstring с примерами, чистый код."
+    },
+    {
+     "id": "C08",
+     "model": "qwen4ar_th",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Исправлено, есть проверка пустого массива; без аннотаций и docstring."
+    },
+    {
+     "id": "C09",
+     "model": "qwen4_th",
+     "correctness": 10,
+     "quality": 10,
+     "note": "Корректно, O(1), аккуратно; проверка capacity."
+    },
+    {
+     "id": "C10",
+     "model": "agentsa1",
+     "correctness": 8,
+     "quality": 8,
+     "note": "Не обрабатывает пустой массив; на убывающем работает."
+    },
+    {
+     "id": "C11",
+     "model": "q27ultra_th",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно, O(1); нет валидации capacity."
+    },
+    {
+     "id": "C12",
+     "model": "agentsa1",
+     "correctness": 6,
+     "quality": 7,
+     "note": "Ошибочный +1 объединяет интервалы с разрывом в единицу."
+    }
+   ],
+   "summary": {
+    "qwen4ar_th": {
+     "correctness": 10.0,
+     "quality": 9.0,
+     "avg": 9.5,
+     "n": 3
+    },
+    "qwen4_th": {
+     "correctness": 10.0,
+     "quality": 9.33,
+     "avg": 9.66,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "correctness": 9.0,
+     "quality": 7.33,
+     "avg": 8.16,
+     "n": 3
+    },
+    "agentsa1": {
+     "correctness": 7.67,
+     "quality": 7.33,
+     "avg": 7.5,
+     "n": 3
+    }
+   }
+  },
+  {
+   "batch": "codes5",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "agentsa1_th2",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректная O(1) LRU; все операции и вытеснение верны."
+    },
+    {
+     "id": "C02",
+     "model": "q27ultra_th",
+     "correctness": 8,
+     "quality": 8,
+     "note": "Не обрабатывает пустой массив; для непустых пик находит корректно."
+    },
+    {
+     "id": "C03",
+     "model": "agentsa1_th2",
+     "correctness": 6,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы вида (1,2) и (3,4): нет +1."
+    },
+    {
+     "id": "C04",
+     "model": "qwen4ar_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно, добавлена обработка пустого массива."
+    },
+    {
+     "id": "C05",
+     "model": "qwen4ar_th",
+     "correctness": 6,
+     "quality": 9,
+     "note": "Не объединяет смежные интервалы (1,2) и (3,4): условие без +1."
+    },
+    {
+     "id": "C06",
+     "model": "agentsa1_off",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректная O(1) LRU; вытеснение через tail.prev верно."
+    },
+    {
+     "id": "C07",
+     "model": "q27ultra_th",
+     "correctness": 6,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы: условие start <= end без +1."
+    },
+    {
+     "id": "C08",
+     "model": "agentsa1_th2",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого; пустой массив даёт IndexError."
+    },
+    {
+     "id": "C09",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректная O(1) LRU с __slots__; вытеснение верное."
+    },
+    {
+     "id": "C10",
+     "model": "agentsa1_off",
+     "correctness": 9,
+     "quality": 8,
+     "note": "Корректно для непустого; пустой массив даёт IndexError."
+    },
+    {
+     "id": "C11",
+     "model": "qwen4ar_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректная O(1) LRU; добавлены валидация и лишние методы."
+    },
+    {
+     "id": "C12",
+     "model": "agentsa1_off",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы."
+    }
+   ],
+   "summary": {
+    "agentsa1_th2": {
+     "correctness": 8.33,
+     "quality": 8.33,
+     "avg": 8.33,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "correctness": 8.0,
+     "quality": 8.33,
+     "avg": 8.16,
+     "n": 3
+    },
+    "qwen4ar_th": {
+     "correctness": 8.67,
+     "quality": 9.0,
+     "avg": 8.84,
+     "n": 3
+    },
+    "agentsa1_off": {
+     "correctness": 9.67,
+     "quality": 8.33,
+     "avg": 9.0,
+     "n": 3
+    }
+   }
+  }
+ ]
+}

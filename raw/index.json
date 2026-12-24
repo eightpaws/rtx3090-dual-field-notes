@@ -1,0 +1,56 @@
+[
+ {
+  "id": "3090D-01",
+  "title": "Two RTX 3090s without NVLink: rig, engines and the method behind these cards",
+  "result_type": "unstated",
+  "verdict": "The rig is a plain two-card PCIe pair with a host-staged all-reduce, and every number in this repository is traceable to one command, one harness and one raw file."
+ },
+ {
+  "id": "3090D-02",
+  "title": "Decode speed of 11 lanes on two 3090s: within 16 % of club rows measured with P2P, faster on two MTP lanes",
+  "result_type": "mixed",
+  "verdict": "The missing peer link costs single-digit to mid-teen percentages on MoE lanes with host-staged collectives, which is the tax a dual-3090 pair without NVLink pays, not a blocker; lanes whose club rows were run on a slower engine configuration can still beat the reference."
+ },
+ {
+  "id": "3090D-03",
+  "title": "Blind judge on Russian text: Agents-A1 leads at 8.92, Qwen4 last at 6.67 with broken words",
+  "result_type": "positive",
+  "verdict": "For Russian text on the pair, Agents-A1 (thinking off) and Qwen3.8-27B ultrafast (thinking on) are the two candidates within noise of each other and within about 0.4 of the cloud judge; Qwen4-35B-A3B is unusable for Russian regardless of quant or thinking."
+ },
+ {
+  "id": "3090D-04",
+  "title": "Blind judge on code: Qwen4 takes 9.67, Qwen3.8-27B 8.50, and the judge catches every adjacent-interval miss",
+  "result_type": "mixed",
+  "verdict": "For code with thinking on, Qwen4-35B-A3B is the strongest local build on the pair, but its Russian is broken (3090D-03/05); Qwen3.8-27B ultrafast is the balanced choice, and the judge's score of the same outputs can move by about 1 point between batches."
+ },
+ {
+  "id": "3090D-05",
+  "title": "Qwen4-35B-A3B corrupts Russian in two different 4-bit builds: Chinese and Latin fragments inside words",
+  "result_type": "negative",
+  "verdict": "Qwen4-35B-A3B on the pair is a fast code lane (code judge 9.5-9.7) but its Russian output is not publishable in either quant: the token corruption is a property of the model/serving stack, not of the INT4-DenseINT8 build."
+ },
+ {
+  "id": "3090D-06",
+  "title": "Six Russian writing and coding tasks on the pair: zero foreign tokens for most builds, 4 for Qwen4, and a thinking budget that can empty the answer",
+  "result_type": "mixed",
+  "verdict": "All local builds except Qwen4 can write clean Russian on the six-task suite; thinking on buys correctness on the strict code1 case but multiplies wall time by 4-10x and needs a large token budget, and for Agents-A1 a 6x budget empties the answer."
+ },
+ {
+  "id": "3090D-07",
+  "title": "Quality packs with thinking on: Qwen3.8-27B ultrafast 142/150 and bugfind 15/15; Agents-A1 144/150 medium but 120/150 bugfind",
+  "result_type": "mixed",
+  "verdict": "On the club quality packs with thinking on, Qwen3.8-27B ultrafast is the only lane that passes bugfind-15 cleanly (15/15) and keeps medium at 72/75; Agents-A1 wins medium (144) but fails bugfind 3 times out of 15 and takes 27 minutes to run medium; Qwen4 stays at 69/75 medium in both quants."
+ },
+ {
+  "id": "3090D-08",
+  "title": "Agents-A1 on two 3090s: no MTP head, 147 tok/s, and thinking-on needs 8-11k tokens per answer",
+  "result_type": "mixed",
+  "verdict": "Agents-A1 is a fast, compact Russian/agentic MoE on two 3090s only when thinking is off; with thinking on it is the slowest lane in this log (27 min for medium) and needs 8-11k tokens per long answer, and it has no speculative decoding to offset that."
+ },
+ {
+  "id": "3090D-09",
+  "title": "Studio lanes on the pair: Krea 2 20 s a frame, Wan2.2 165 s per 5 s clip, Kokoro 3.6x realtime",
+  "result_type": "positive",
+  "verdict": "The studio lanes are usable on the pair for photo (20 s per frame) and short video (165 s per 5 s clip), and TTS is effectively free on CPU but has no Russian voice; the second big video lane (Sulphur-2) remains unmeasured."
+ }
+]

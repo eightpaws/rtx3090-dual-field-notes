@@ -1,0 +1,37 @@
+{
+ "id": "3090D-09",
+ "engine": "ComfyUI 0.47.0 (/opt/ComfyUI), GPU1 via CUDA_VISIBLE_DEVICES=1, port 8188; model paths from extra_model_paths.yaml base_path=/srv/media/models-dl/club3090/studio/comfyui",
+ "lanes": [
+  {
+   "lane": "Krea 2 Turbo (photo)",
+   "workflow": "krea2.json",
+   "config": "1024x1024, 8 steps, cfg 1.0, euler/simple",
+   "cold_s": 95.4,
+   "warm_s": 20.0,
+   "warm_unit": "per frame",
+   "output": "PNG ~1.0 MB"
+  },
+  {
+   "lane": "Wan2.2 Rapid Mega v10 Q8 (video)",
+   "workflow": "wan22_rapid.json",
+   "config": "832x480, 81 frames, 16 fps (5.06 s), 4 steps, cfg 1.0, euler_ancestral/beta",
+   "cold_s": 295.2,
+   "warm_s": 165.1,
+   "warm_unit": "per 5.06 s clip",
+   "output": "mp4 h264 4.54 MB"
+  },
+  {
+   "lane": "Kokoro-82M ONNX (TTS, CPU)",
+   "workflow": "koko_test.py (kokoro-onnx 1.32.0)",
+   "config": "114 chars EN -> 7.87 s audio, sr 24000, RTF 0.27 (3.6x realtime)",
+   "cold_s": 2.16,
+   "warm_s": null,
+   "voices": 54,
+   "note": "voices-v1.0.bin has en/es/fr/hi/it/ja/pt/zh only: no Russian voice"
+  },
+  {
+   "lane": "Sulphur-2 dev Q8_0 (video, LTX-2.3 dev FT)",
+   "status": "not run: needs both GPUs (DisTorch2MultiGPU), GPU0 was held by an inference container"
+  }
+ ]
+}
