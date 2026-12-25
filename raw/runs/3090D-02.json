@@ -228,6 +228,29 @@
    },
    "club": null,
    "note": "local baseline lane, not a club slug"
+  },
+  {
+   "lane": "strata muse-glimmer-1.5-30b single (IQ3_S + DFlash-2, 1 GPU, effort low)",
+   "engine": "Strata 0.2.38",
+   "port": 8262,
+   "ours": {
+    "narr": 49.3,
+    "code": 90.13,
+    "ttft_ms": 76,
+    "prefill_10k": 1009.4,
+    "prefill_90k": 890.0,
+    "vram_mib_gpu0": 17586
+   },
+   "club": {
+    "narr": 39.97,
+    "code": 73.14,
+    "row": "single 3090, 230 W, effort none/low"
+   },
+   "delta_pct": {
+    "narr": 23,
+    "code": 23
+   },
+   "note": "single card (GPU0); second card idle"
   }
  ]
 }

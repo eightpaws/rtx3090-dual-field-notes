@@ -1,0 +1,98 @@
+{
+ "id": "3090D-10",
+ "model": {
+  "weights": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF @50d3ef7c9a9df569ab7ada95cb9bd816bb9279e1",
+  "files": {
+   "Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf": 13442362880,
+   "dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf": 1645665280,
+   "mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf": 2055298080
+  },
+  "arch": "Meta Muse Glimmer 1.5 30B: dense 29.78B, 52 layers (13 full-attention + 39 sliding-window 2048), GQA 32/2, vision, trained ctx 1048576, shipped ctx 262144"
+ },
+ "engine": {
+  "name": "Strata 0.2.38 (strata-glimmer 0.1.90)",
+  "image": "ghcr.io/niko1221/strata@sha256:64495e6e6cf18ee9bcb4b896436e229e43ecaa743746e45ed87aa81a2532092f",
+  "container": "strata-muse-glimmer-1.5-30b-iq3s-single",
+  "gpu": "GPU0 only",
+  "port": 8262,
+  "model_id": "glimmer-gsq-rco-iq3_s",
+  "kv": "q8_0",
+  "ctx": 262144,
+  "vram_mib": {
+   "idle": 17586,
+   "peak": 17586
+  },
+  "power_w": 184.96,
+  "env": "compose defaults: REASONING_EFFORT unset (the template default, xhigh / most thinking); bench.sh sends effort none which this model runs as low"
+ },
+ "bench": {
+  "narr_tps": 49.3,
+  "narr_cv_pct": 0.1,
+  "code_tps": 90.13,
+  "code_cv_pct": 0.0,
+  "ttft_ms": 76,
+  "prefill_10k": 1009.4,
+  "prefill_90k": 890.0,
+  "drafts_accepted": 9203,
+  "drafts_total": 73102,
+  "draft_accept_pct": 12.6,
+  "club_single_3090_row": {
+   "narr": 39.97,
+   "code": 73.14,
+   "power_limit_w": 230,
+   "effort": "none -> low"
+  }
+ },
+ "ru_suite": {
+  "museglimmer_default_6x": {
+   "ru_short": {
+    "finish": "length",
+    "tokens": 600,
+    "content_len": 0,
+    "reasoning_len": 2405
+   },
+   "ru_instr": {
+    "finish": "stop",
+    "tokens": 200,
+    "words": 82
+   },
+   "article": {
+    "finish": "stop",
+    "tokens": 1319,
+    "words": 583,
+    "wall_s": 30.92
+   },
+   "code1": "FAIL AssertionError",
+   "code2": "PASS",
+   "code3": "PASS"
+  },
+  "museglimmer_th_12x": {
+   "ru_short": {
+    "finish": "stop",
+    "tokens": 2214,
+    "words": 127,
+    "wall_s": 19.34
+   },
+   "ru_instr": {
+    "finish": "stop",
+    "tokens": 1592,
+    "words": 81,
+    "wall_s": 20.01
+   },
+   "article": {
+    "finish": "stop",
+    "tokens": 9745,
+    "words": 465,
+    "wall_s": 109.4
+   },
+   "code1": "FAIL AssertionError",
+   "code2": "PASS",
+   "code3": "PASS"
+  }
+ },
+ "judge": {
+  "russian6": "see 3090D-03.json batch russian6",
+  "codes6": "see 3090D-04.json batch codes6"
+ },
+ "bench_log": "[autodetect] thinking-control='reasoning_effort' off={\"reasoning_effort\": \"none\"} (set VERIFY_THINK_OFF/ON to override)\n\n========== CONFIG FINGERPRINT ==========\n  endpoint       : http://127.0.0.1:8262  (mode=chat)\n  model          : glimmer-gsq-rco-iq3_s\n  serving pid    : 1390692 (largest process in container strata-muse-glimmer-1.5-30b-iq3s-single)\n  log source     : docker\n  GPUs measured  : 0 (1 card(s); the serving process's cards; BENCH_GPUS=all for every card)\n  served ctx     : 262144  (slots=1)\n  served ctx note: sources disagree — models=262144 (using props)\n  KV cache type  : q8_0 (source: Strata engine argv)\n  serving argv   : model=/gguf/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf\n  moe-cache cfg  : moe_cache_cap=<unset> RESERVE_MB=<unset> ADMIT_AFTER=<unset> THROTTLE=<unset> MAX_BATCH=<unset> STATS=<unset>\n  CPU offload    : not detected (moe-cache captures skipped)\n\n========== SYSTEM RAM ==========\n  mem_total_gib=104.1 mem_available_gib=98.3 server_rss_gib=3.2 swap_total_gib=8.0 swap_used_gib=0.4 server_swap_mib=0\n  swap check     : PASS (no serving-process pages in swap)\n[bench] sampler: temperature=0.6  top_p=0.95  top_k=20  min_p=0.0\n[bench] narrative run 1/5: 944 tok in 19.2s (49.40 decode TPS, ttft 74ms)\n[bench] narrative run 2/5: 944 tok in 19.2s (49.34 decode TPS, ttft 75ms)\n[bench] narrative run 3/5: 944 tok in 19.2s (49.28 decode TPS, ttft 78ms)\n[bench] narrative run 4/5: 944 tok in 19.2s (49.24 decode TPS, ttft 76ms)\n[bench] narrative run 5/5: 944 tok in 19.2s (49.25 decode TPS, ttft 76ms)\n[bench] code run 1/5: 800 tok in 9.0s (90.14 decode TPS, ttft 75ms)\n[bench] code run 2/5: 800 tok in 9.0s (90.15 decode TPS, ttft 76ms)\n[bench] code run 3/5: 800 tok in 9.0s (90.09 decode TPS, ttft 76ms)\n[bench] code run 4/5: 800 tok in 9.0s (90.13 decode TPS, ttft 76ms)\n[bench] code run 5/5: 800 tok in 9.0s (90.15 decode TPS, ttft 77ms)\n[bench] capture: tokenizer ratio 1.21 tok/word (haystacks sized by measured tokens, not words)\n[bench] prompt-processing run 1/1: 10116 prompt tok, 1020.4 PP tok/s, ttft 9914ms\n[bench] forced depth run ended after 15 tokens; remaining depth runs are prompted\n[bench] prefill-10k run 1/3: 10384 prompt tok, 1009.2 prefill tok/s, ttft 10289ms\n[bench] prefill-10k run 2/3: 10400 prompt tok, 1009.3 prefill tok/s, ttft 10304ms\n[bench] prefill-10k run 3/3: 10400 prompt tok, 1009.8 prefill tok/s, ttft 10299ms\n[bench] prefill-90k run 1/1: 90032 prompt tok, 890.0 prefill tok/s, ttft 101159ms\n\n========== NARRATIVE (prompt=65 chars, max_tokens=1000) ==========\n=== warmups (3) ===\n  warm-1     wall= 20.08s  ttft=   120ms  toks=1000  wall_TPS= 49.81  decode_TPS= 50.11\n  warm-2     wall= 19.10s  ttft=    75ms  toks= 944  wall_TPS= 49.43  decode_TPS= 49.63\n  warm-3     wall= 19.16s  ttft=    77ms  toks= 944  wall_TPS= 49.27  decode_TPS= 49.47\n\n=== measured (5) ===\n  run-1      wall= 19.18s  ttft=    74ms  toks= 944  wall_TPS= 49.21  decode_TPS= 49.40\n  run-2      wall= 19.21s  ttft=    75ms  toks= 944  wall_TPS= 49.15  decode_TPS= 49.34\n  run-3      wall= 19.23s  ttft=    78ms  toks= 944  wall_TPS= 49.08  decode_TPS= 49.28\n  run-4      wall= 19.25s  ttft=    76ms  toks= 944  wall_TPS= 49.05  decode_TPS= 49.24\n  run-5      wall= 19.25s  ttft=    76ms  toks= 944  wall_TPS= 49.05  decode_TPS= 49.25\n\n=== summary [narrative] (n=5) ===\n  wall_TPS       mean=  49.11   std=  0.07   CV= 0.1%   min=49.05   max=49.21\n  decode_TPS     mean=  49.30   std=  0.07   CV= 0.1%   min=49.24   max=49.40\n  TTFT          mean=    76ms  std=    1ms  min=74ms  max=78ms\n  n-usable      5/5  (runs with >= 250 tokens, 25% of max_tokens=1000)\n  PP tok/s       n/a (long-prompt fallback below)\n\n========== CODE (prompt=78 chars, max_tokens=800) ==========\n=== warmups (3) ===\n  warm-1     wall=  5.29s  ttft=    93ms  toks= 465  wall_TPS= 87.87  decode_TPS= 89.44\n  warm-2     wall=  8.94s  ttft=    76ms  toks= 800  wall_TPS= 89.48  decode_TPS= 90.24\n  warm-3     wall=  8.95s  ttft=    75ms  toks= 800  wall_TPS= 89.37  decode_TPS= 90.13\n\n=== measured (5) ===\n  run-1      wall=  8.95s  ttft=    75ms  toks= 800  wall_TPS= 89.38  decode_TPS= 90.14\n  run-2      wall=  8.95s  ttft=    76ms  toks= 800  wall_TPS= 89.38  decode_TPS= 90.15\n  run-3      wall=  8.96s  ttft=    76ms  toks= 800  wall_TPS= 89.33  decode_TPS= 90.09\n  run-4      wall=  8.95s  ttft=    76ms  toks= 800  wall_TPS= 89.36  decode_TPS= 90.13\n  run-5      wall=  8.95s  ttft=    77ms  toks= 800  wall_TPS= 89.38  decode_TPS= 90.15\n\n=== summary [code] (n=5) ===\n  wall_TPS       mean=  89.37   std=  0.02   CV= 0.0%   min=89.33   max=89.38\n  decode_TPS     mean=  90.13   std=  0.02   CV= 0.0%   min=90.09   max=90.15\n  TTFT          mean=    76ms  std=    1ms  min=75ms  max=77ms\n  n-usable      5/5  (runs with >= 200 tokens, 25% of max_tokens=800)\n  PP tok/s       n/a (long-prompt fallback below)\n\n========== PROMPT-PROCESSING (fallback target=10000 prompt tokens, max_tokens=16) ==========\n=== measured (1) ===\n  run-1      wall= 10.07s  ttft=  9914ms  prompt_toks= 10116  PP_tok/s=1020.37\n\n=== summary [prompt-processing] (n=1) ===\n  PP tok/s       mean=1020.37   std=  0.00   CV= 0.0%   min=1020.37   max=1020.37\n  TTFT          mean=  9914ms  std=    0ms  min=9914ms  max=9914ms\n\n========== PREFILL-10K (target=10000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========\n=== warmups (1) ===\n  warm-1     wall= 10.70s  ttft= 10598ms  prompt_toks= 10747  PP_tok/s=1014.10\n  [calibrated: 10747 tok at request=10000 → measured runs request 9304]\n\n=== measured (3) ===\n  [bench] run-1 ended after 15 of the 128 tokens forced: the server doesn't honour ignore_eos / min_tokens. The remaining depth runs ask for a long answer instead (decode-at-depth readings from here on are PROMPTED, not forced, and not comparable with a forced one).\n  run-1      wall= 10.39s  ttft= 10289ms  prompt_toks= 10384  PP_tok/s=1009.22\n  run-2      wall= 12.49s  ttft= 10304ms  prompt_toks= 10400  PP_tok/s=1009.32\n  run-3      wall= 12.68s  ttft= 10299ms  prompt_toks= 10400  PP_tok/s=1009.83\n\n=== summary [prefill-10k] (n=3) ===\n  prefill tok/s  mean=1009.46   std=  0.33   CV= 0.0%   min=1009.22   max=1009.83\n  decode tok/s @ 10k depth mean=  56.20   std=  3.43   CV= 6.1%   min=53.78   max=58.63\n  (prompted, not forced: 2 run(s) asked for a long answer because the server doesn't honour the forcing; not comparable with a forced reading)\n  TTFT          mean= 10297ms  std=    8ms  min=10289ms  max=10304ms\n\n========== PREFILL-90K (target=90000 prompt tokens, max_tokens=16 warm-up / 128 measured, cache-busted: fresh haystack per run) ==========\n=== warmups (1) ===\n  warm-1     wall=113.47s  ttft=113409ms  prompt_toks= 99060  PP_tok/s= 873.47\n  [calibrated: 99060 tok at request=90000 → measured runs request 81768]\n\n=== measured (1) ===\n  run-1      wall=103.90s  ttft=101159ms  prompt_toks= 90032  PP_tok/s= 890.01\n\n=== summary [prefill-90k] (n=1) ===\n  prefill tok/s  mean= 890.01   std=  0.00   CV= 0.0%   min=890.01   max=890.01\n  decode tok/s @ 90k depth mean=  46.69   std=  0.00   CV= 0.0%   min=46.69   max=46.69\n  (prompted, not forced: 1 run(s) asked for a long answer because the server doesn't honour the forcing; not comparable with a forced reading)\n  TTFT          mean=101159ms  std=    0ms  min=101159ms  max=101159ms\n\n========== CAPTURE: PCIe ==========\n  decode all rx_mean=26 rx_peak=34 tx_mean=9 tx_peak=12 sm_mean=98.3 memctl_mean=44.6 samples=137\n  decode GPU0 rx_mean=26 rx_peak=34 tx_mean=9 tx_peak=12 sm_mean=98.3 memctl_mean=44.6 samples=137\n  prefill all rx_mean=14 rx_peak=44 tx_mean=6 tx_peak=267 sm_mean=98.3 memctl_mean=25.6 samples=145\n  prefill GPU0 rx_mean=14 rx_peak=44 tx_mean=6 tx_peak=267 sm_mean=98.3 memctl_mean=25.6 samples=145\n  note: decode and prefill PCIe traffic differ by ~100x on an offloaded MoE —\n        a whole-run mean describes neither. 1 Hz under-reads bursts, so the\n        PEAK is reported next to the mean, not instead of it.\n  link (sampled under load, best observed):\n    GPU0 gen=3/3 width=16/16\n    denominator: ~13391 MB/s practical for a negotiated gen3 x16 link\n                 (per-lane raw x width x 0.85; NOT a theoretical peak)\n    decode rx peak = 34 MB/s = 0.3% of that denominator\n\n========== CAPTURE: VRAM ==========\n  idle=17586 MiB  peak=17586 MiB  post=17586 MiB\n  leak delta (post - idle) = 0 MiB\n  GPU0 17586 MiB (post-run)\n  component split (MiB):\n  CUDA0: total=17586/24576MiB(72%)\n  CUDA1: total=1/24576MiB(0%)\n  host CPU busy across the run: 5.0%\n\n========== CAPTURE: DRAFT ACCEPTANCE ==========\n  Strata /metrics, every request in the capture window (warm-ups included): 23 requests\n  drafts accepted 9203 of 73102 (12.6%)\n  engine decode 61.43 tok/s · engine prefill 909.15 tok/s (output tokens / decode time, prompt tokens read / prompt time)\n\n========== CAPTURE: ENGINE-SIDE TIMINGS ==========\n  no print_timing lines in the log (engine may not emit them at this verbosity)\n\n========== CAPTURE: EXPERT CACHE (moe-cache) ==========\n  skipped: no CPU offload detected — nothing for an expert cache to cache.\n\n========== CAPTURE: INTEGRITY ==========\n  status: OK\n  (no capture-level defect detected — this is NOT a statement about the numbers'\n   quality, only that the measurement machinery did its job)\n  swap check   : PASS (no serving-process pages in swap)\n\n=== GPU state ===\n0, 0 %, 17586 MiB, 24576 MiB, 184.96 W, 66\n\n=== Interconnect (three layers) ===\n  layer 1  driver P2P grant : REFUSED — topo -p2p reports no all-pairs OK; kernel module: proprietary\n  layer 2  NCCL use         : n/a — Strata and Project Maya use no NCCL collectives\n  layer 3  engine custom-AR : n/a — no NCCL custom all-reduce; the engine moves data between cards itself\n  verdict  : ℹ interconnect capability is reported above; Strata and Project Maya copy activations between cards themselves, which the NCCL/custom-AR probes don't measure\n\n=== Last 3 SpecDecoding metrics ===\n"
+}

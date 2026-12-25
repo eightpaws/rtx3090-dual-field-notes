@@ -885,6 +885,155 @@
      "n": 3
     }
    }
+  },
+  {
+   "batch": "russian6",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "text",
+   "items": [
+    {
+     "id": "T01",
+     "model": "agentsa1_off",
+     "language": 9,
+     "compliance": 8,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Объём около 606 слов; есть англицизмы «гид», «картридж»; неточность «сухой пар»."
+    },
+    {
+     "id": "T02",
+     "model": "museglimmer",
+     "language": 8,
+     "compliance": 7,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Четыре подзаголовка вместо трёх; шероховатости «на десять до пятнадцати», «от двадцати до сорока метров»."
+    },
+    {
+     "id": "T03",
+     "model": "museglimmer_th",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "Объём 127 слов; повторы «прогулка/бодрость», общие рассуждения без конкретики."
+    },
+    {
+     "id": "T04",
+     "model": "museglimmer",
+     "language": 1,
+     "compliance": 1,
+     "usefulness": 1,
+     "style": 1,
+     "note": "Пустой ответ, задание не выполнено."
+    },
+    {
+     "id": "T05",
+     "model": "museglimmer_th",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Всё по формату; есть упрощения: испарительный «работает тихо», «мелкая пыль»."
+    },
+    {
+     "id": "T06",
+     "model": "q27ultra_th",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 8,
+     "note": "124 слова, формат соблюдён; отдельные утверждения упрощены, например о витамине Д."
+    },
+    {
+     "id": "T07",
+     "model": "q27ultra_th",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Семь пунктов; неудачно «антифризная жидкость», сомнителен пункт про выхлопную систему."
+    },
+    {
+     "id": "T08",
+     "model": "museglimmer",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Семь пунктов, формат и содержание хорошие, явных дефектов нет."
+    },
+    {
+     "id": "T09",
+     "model": "museglimmer_th",
+     "language": 10,
+     "compliance": 10,
+     "usefulness": 9,
+     "style": 9,
+     "note": "Семь конкретных пунктов, формат соблюдён, дефектов почти нет."
+    },
+    {
+     "id": "T10",
+     "model": "q27ultra_th",
+     "language": 9,
+     "compliance": 8,
+     "usefulness": 8,
+     "style": 9,
+     "note": "Около 452 слов; есть «картридж», «бюджетной»; некоторые советы спорны."
+    },
+    {
+     "id": "T11",
+     "model": "agentsa1_off",
+     "language": 9,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 8,
+     "note": "Семь пунктов, формат соблюдён; советы общие, нет аварийного комплекта и масла."
+    },
+    {
+     "id": "T12",
+     "model": "agentsa1_off",
+     "language": 8,
+     "compliance": 10,
+     "usefulness": 7,
+     "style": 7,
+     "note": "150 слов; неестественное «слышание тишины», штампы, спорное «яркое солнце в пасмурный день»."
+    }
+   ],
+   "summary": {
+    "agentsa1_off": {
+     "language": 8.67,
+     "compliance": 9.33,
+     "usefulness": 7.33,
+     "style": 8.0,
+     "avg": 8.33,
+     "n": 3
+    },
+    "museglimmer": {
+     "language": 6.33,
+     "compliance": 6.0,
+     "usefulness": 6.33,
+     "style": 6.33,
+     "avg": 6.25,
+     "n": 3
+    },
+    "museglimmer_th": {
+     "language": 9.67,
+     "compliance": 10.0,
+     "usefulness": 8.0,
+     "style": 8.33,
+     "avg": 9.0,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "language": 9.0,
+     "compliance": 9.33,
+     "usefulness": 8.0,
+     "style": 8.67,
+     "avg": 8.75,
+     "n": 3
+    }
+   }
   }
  ]
 }
