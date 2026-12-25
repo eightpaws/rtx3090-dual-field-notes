@@ -693,6 +693,123 @@
      "n": 3
     }
    }
+  },
+  {
+   "batch": "codes6",
+   "judge": "deepseek-v4.1-flash-1214 (routerai cloud, temp 0, blind labels, judge answer included anonymously)",
+   "task_set": "code",
+   "items": [
+    {
+     "id": "C01",
+     "model": "museglimmer",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно, O(1), хорошие аннотации; лишнего нет."
+    },
+    {
+     "id": "C02",
+     "model": "agentsa1_off",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректный бинарный поиск пика; IndexError на убывающем массиве устранён."
+    },
+    {
+     "id": "C03",
+     "model": "museglimmer",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы; чистый код."
+    },
+    {
+     "id": "C04",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректно, но решение усложнено лишней проверкой границы и циклом."
+    },
+    {
+     "id": "C05",
+     "model": "q27ultra_th",
+     "correctness": 6,
+     "quality": 8,
+     "note": "Не объединяет смежные интервалы: условие start <= last_end без +1."
+    },
+    {
+     "id": "C06",
+     "model": "museglimmer_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно, O(1), хорошие аннотации; лишнего нет."
+    },
+    {
+     "id": "C07",
+     "model": "agentsa1_off",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы; аннотации и docstring есть."
+    },
+    {
+     "id": "C08",
+     "model": "museglimmer",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректный бинарный поиск пика; IndexError на убывающем массиве устранён."
+    },
+    {
+     "id": "C09",
+     "model": "agentsa1_off",
+     "correctness": 10,
+     "quality": 8,
+     "note": "Корректная реализация на двусвязном списке; внутренние методы без аннотаций."
+    },
+    {
+     "id": "C10",
+     "model": "museglimmer_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректный бинарный поиск пика; IndexError на убывающем массиве устранён."
+    },
+    {
+     "id": "C11",
+     "model": "q27ultra_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно и аккуратно; двусвязный список с __slots__, O(1)."
+    },
+    {
+     "id": "C12",
+     "model": "museglimmer_th",
+     "correctness": 10,
+     "quality": 9,
+     "note": "Корректно объединяет пересекающиеся и смежные интервалы; чистый код."
+    }
+   ],
+   "summary": {
+    "museglimmer": {
+     "correctness": 10.0,
+     "quality": 9.0,
+     "avg": 9.5,
+     "n": 3
+    },
+    "agentsa1_off": {
+     "correctness": 10.0,
+     "quality": 8.67,
+     "avg": 9.34,
+     "n": 3
+    },
+    "q27ultra_th": {
+     "correctness": 8.67,
+     "quality": 8.33,
+     "avg": 8.5,
+     "n": 3
+    },
+    "museglimmer_th": {
+     "correctness": 10.0,
+     "quality": 9.0,
+     "avg": 9.5,
+     "n": 3
+    }
+   }
   }
  ]
 }

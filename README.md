@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **9** - 2 positive, 5 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **10** - 2 positive, 6 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -24,7 +24,7 @@ Closed experiments: **9** - 2 positive, 5 mixed, 1 negative, 1 with no measurabl
 | Idea | What | Result |
 |---|---|---|
 | [3090D-01](results/3090D-01.md) | Two RTX 3090s without NVLink: rig, engines and the method behind these cards | **Unstated.** The rig is a plain two-card PCIe pair with a host-staged all-reduce, and every number in this repository is traceable to one command, one harness and one raw file. |
-| [3090D-02](results/3090D-02.md) | Decode speed of 11 lanes on two 3090s: within 16 % of club rows measured with P2P, faster on two MTP lanes | **Mixed.** The missing peer link costs single-digit to mid-teen percentages on MoE lanes with host-staged collectives, which is the tax a dual-3090 pair without NVLink pays, not a blocker; lanes whose club rows were run on a slower engine configuration can still beat the reference. |
+| [3090D-02](results/3090D-02.md) | Decode speed of 12 lanes on two 3090s: within 16 % of club rows measured with P2P, faster on two MTP lanes | **Mixed.** The missing peer link costs single-digit to mid-teen percentages on MoE lanes with host-staged collectives, which is the tax a dual-3090 pair without NVLink pays, not a blocker; lanes whose club rows were run on a slower engine configuration can still beat the reference. |
 | [3090D-03](results/3090D-03.md) | Blind judge on Russian text: Agents-A1 leads at 8.92, Qwen4 last at 6.67 with broken words | **Positive.** For Russian text on the pair, Agents-A1 (thinking off) and Qwen3.8-27B ultrafast (thinking on) are the two candidates within noise of each other and within about 0.4 of the cloud judge; Qwen4-35B-A3B is unusable for Russian regardless of quant or thinking. |
 | [3090D-04](results/3090D-04.md) | Blind judge on code: Qwen4 takes 9.67, Qwen3.8-27B 8.50, and the judge catches every adjacent-interval miss | **Mixed.** For code with thinking on, Qwen4-35B-A3B is the strongest local build on the pair, but its Russian is broken (3090D-03/05); Qwen3.8-27B ultrafast is the balanced choice, and the judge's score of the same outputs can move by about 1 point between batches. |
 | [3090D-05](results/3090D-05.md) | Qwen4-35B-A3B corrupts Russian in two different 4-bit builds: Chinese and Latin fragments inside words | **Negative.** Qwen4-35B-A3B on the pair is a fast code lane (code judge 9.5-9.7) but its Russian output is not publishable in either quant: the token corruption is a property of the model/serving stack, not of the INT4-DenseINT8 build. |
@@ -32,6 +32,7 @@ Closed experiments: **9** - 2 positive, 5 mixed, 1 negative, 1 with no measurabl
 | [3090D-07](results/3090D-07.md) | Quality packs with thinking on: Qwen3.8-27B ultrafast 142/150 and bugfind 15/15; Agents-A1 144/150 medium but 120/150 bugfind | **Mixed.** On the club quality packs with thinking on, Qwen3.8-27B ultrafast is the only lane that passes bugfind-15 cleanly (15/15) and keeps medium at 72/75; Agents-A1 wins medium (144) but fails bugfind 3 times out of 15 and takes 27 minutes to run medium; Qwen4 stays at 69/75 medium in both quants. |
 | [3090D-08](results/3090D-08.md) | Agents-A1 on two 3090s: no MTP head, 147 tok/s, and thinking-on needs 8-11k tokens per answer | **Mixed.** Agents-A1 is a fast, compact Russian/agentic MoE on two 3090s only when thinking is off; with thinking on it is the slowest lane in this log (27 min for medium) and needs 8-11k tokens per long answer, and it has no speculative decoding to offset that. |
 | [3090D-09](results/3090D-09.md) | Studio lanes on the pair: Krea 2 20 s a frame, Wan2.2 165 s per 5 s clip, Kokoro 3.6x realtime | **Positive.** The studio lanes are usable on the pair for photo (20 s per frame) and short video (165 s per 5 s clip), and TTS is effectively free on CPU but has no Russian voice; the second big video lane (Sulphur-2) remains unmeasured. |
+| [3090D-10](results/3090D-10.md) | Muse Glimmer 1.5 30B on one 3090 (Strata): 49/90 tok/s, best Russian 9.00 and code 9.50, and a default thinking mode that empties short answers | **Mixed.** Muse Glimmer 1.5 30B is the best Russian-and-code quality measured on this pair so far (9.00 / 9.50) at a cost of 2-4x lower decode rate than the vLLM lanes (49/90 vs 112/202 tok/s), and its default reasoning level wastes the token budget on short answers; low-effort Russian quality and a second replica on GPU1 are the obvious next measurements. |
 
 ## Method in one paragraph
 

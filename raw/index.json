@@ -7,7 +7,7 @@
  },
  {
   "id": "3090D-02",
-  "title": "Decode speed of 11 lanes on two 3090s: within 16 % of club rows measured with P2P, faster on two MTP lanes",
+  "title": "Decode speed of 12 lanes on two 3090s: within 16 % of club rows measured with P2P, faster on two MTP lanes",
   "result_type": "mixed",
   "verdict": "The missing peer link costs single-digit to mid-teen percentages on MoE lanes with host-staged collectives, which is the tax a dual-3090 pair without NVLink pays, not a blocker; lanes whose club rows were run on a slower engine configuration can still beat the reference."
  },
@@ -52,5 +52,11 @@
   "title": "Studio lanes on the pair: Krea 2 20 s a frame, Wan2.2 165 s per 5 s clip, Kokoro 3.6x realtime",
   "result_type": "positive",
   "verdict": "The studio lanes are usable on the pair for photo (20 s per frame) and short video (165 s per 5 s clip), and TTS is effectively free on CPU but has no Russian voice; the second big video lane (Sulphur-2) remains unmeasured."
+ },
+ {
+  "id": "3090D-10",
+  "title": "Muse Glimmer 1.5 30B on one 3090 (Strata): 49/90 tok/s, best Russian 9.00 and code 9.50, and a default thinking mode that empties short answers",
+  "result_type": "mixed",
+  "verdict": "Muse Glimmer 1.5 30B is the best Russian-and-code quality measured on this pair so far (9.00 / 9.50) at a cost of 2-4x lower decode rate than the vLLM lanes (49/90 vs 112/202 tok/s), and its default reasoning level wastes the token budget on short answers; low-effort Russian quality and a second replica on GPU1 are the obvious next measurements."
  }
 ]
