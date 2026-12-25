@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **10** - 2 positive, 6 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **11** - 2 positive, 7 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -15,7 +15,7 @@ Closed experiments: **10** - 2 positive, 6 mixed, 1 negative, 1 with no measurab
 | GPUs | 2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6 (GA102), no NVLink |
 | Link | PCIe x16 + x16, peer-to-peer refused, all-reduce over pinned host memory, host-to-card 13.1 GB/s |
 | Host | Proxmox VE VM 200 (ai-gpu), EPYC 7282 4-channel host, 104.1 GiB RAM visible, Ubuntu 24.04 |
-| Driver | 595.112.07 (CUDA 13.2) |
+| Driver | 620.73.04 (CUDA 13.2) for the two-3090 llama.cpp card; 595.112.07 for cards 01-10 |
 | Engines | vLLM `vllm/vllm-openai:v0.34.0` (0.35.0 in a venv for qwen3.8-27b ultrafast); QEngine `ghcr.io/bpx03/qengine:2.6.2-vision`; Strata 0.2.38; ComfyUI 0.47.0 |
 | Weights | `/srv/media/models-dl/club3090` on a ZFS raidz2 pool mounted over NFS (HDD) |
 
@@ -33,6 +33,7 @@ Closed experiments: **10** - 2 positive, 6 mixed, 1 negative, 1 with no measurab
 | [3090D-08](results/3090D-08.md) | Agents-A1 on two 3090s: no MTP head, 147 tok/s, and thinking-on needs 8-11k tokens per answer | **Mixed.** Agents-A1 is a fast, compact Russian/agentic MoE on two 3090s only when thinking is off; with thinking on it is the slowest lane in this log (27 min for medium) and needs 8-11k tokens per long answer, and it has no speculative decoding to offset that. |
 | [3090D-09](results/3090D-09.md) | Studio lanes on the pair: Krea 2 20 s a frame, Wan2.2 165 s per 5 s clip, Kokoro 3.6x realtime | **Positive.** The studio lanes are usable on the pair for photo (20 s per frame) and short video (165 s per 5 s clip), and TTS is effectively free on CPU but has no Russian voice; the second big video lane (Sulphur-2) remains unmeasured. |
 | [3090D-10](results/3090D-10.md) | Muse Glimmer 1.5 30B on one 3090 (Strata): 49/90 tok/s, best Russian 9.00 and code 9.50, and a default thinking mode that empties short answers | **Mixed.** Muse Glimmer 1.5 30B is the best Russian-and-code quality measured on this pair so far (9.00 / 9.50) at a cost of 2-4x lower decode rate than the vLLM lanes (49/90 vs 112/202 tok/s), and its default reasoning level wastes the token budget on short answers; low-effort Russian quality and a second replica on GPU1 are the obvious next measurements. |
+| [3090D-11](results/3090D-11.md) | Muse Glimmer 1.5 30B on two 3090s with llama.cpp: 233-249 code / 70 prose tok/s, 8 x 262K slots, Q4_K_XL beats Q5_K_M and np8 clears the queue np4 builds | **Mixed.** Speed is hardware bound: UD-Q4_K_XL wins over UD-Q5_K_M (equal medium pack 144/150 at 576 vs 692 s, code 233 vs 183 tok/s, 1.4 GiB less VRAM); np8 removes the queue np4 builds at 8 streams (TTFT 4.49 vs 6.68 s code, 2.66 vs 15.6 s prose). |
 
 ## Method in one paragraph
 
