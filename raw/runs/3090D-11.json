@@ -37,15 +37,24 @@
   "power_limit_w": 290
  },
  "bench_warm_np8_q4": {
-  "code_tps": [233.2, 248.6],
+  "code_tps": [
+   233.2,
+   248.6
+  ],
   "prose_tps": 70.4,
   "tool_tps": 219.6,
   "prefill_16k_tps": 1817.9,
   "ttft_16k_s": 9.02,
   "prefill_100k_tps": 1617,
   "ttft_100k_s": 62.4,
-  "code_at4_agg": [200.7, 239.8],
-  "code_at4_per_stream": [60, 67],
+  "code_at4_agg": [
+   200.7,
+   239.8
+  ],
+  "code_at4_per_stream": [
+   60,
+   67
+  ],
   "prose_at4_agg": 102.5,
   "code_at8_agg": 245.7,
   "code_at8_per_stream": 44.7,
@@ -53,56 +62,312 @@
   "prose_at8_agg": 118.6,
   "prose_at8_per_stream": 16.5,
   "ttft_at8_prose_s": 2.66,
-  "draft_accept_pct": [42, 62],
-  "vision_shapes": {"red_circles": 7, "blue_squares": 4, "green_triangles": 2, "correct": true, "prompt_tokens": 753, "prefill_tps": 705, "generated": 160}
+  "draft_accept_pct": [
+   42,
+   62
+  ],
+  "vision_shapes": {
+   "red_circles": 7,
+   "blue_squares": 4,
+   "green_triangles": 2,
+   "correct": true,
+   "prompt_tokens": 753,
+   "prefill_tps": 705,
+   "generated": 160
+  }
  },
  "slot_count_warm": {
-  "np4_at4": {"code_agg": [189.0, 228.8], "prose_agg": [89.4, 95.1], "ttft_s": [0.99, 1.4]},
-  "np4_at8": {"code_agg": [205.8, 232.5], "prose_agg": [85.9, 88.3], "ttft_code_s": [5.47, 6.68], "ttft_prose_s": [14.67, 15.62]},
-  "np8_at4": {"code_agg": 200.7, "code_per_stream": 66.6, "prose_agg": 102.5, "prose_per_stream": 28.5, "ttft_s": 1.59},
-  "np8_at8": {"code_agg": 245.7, "code_per_stream": 44.7, "prose_agg": 118.6, "prose_per_stream": 16.5, "ttft_code_s": 4.49, "ttft_prose_s": 2.66},
-  "np8_at2": {"code_agg": 209.6, "code_per_stream": 127.4, "ttft_s": 0.64, "prose_agg": 87.8}
+  "np4_at4": {
+   "code_agg": [
+    189.0,
+    228.8
+   ],
+   "prose_agg": [
+    89.4,
+    95.1
+   ],
+   "ttft_s": [
+    0.99,
+    1.4
+   ]
+  },
+  "np4_at8": {
+   "code_agg": [
+    205.8,
+    232.5
+   ],
+   "prose_agg": [
+    85.9,
+    88.3
+   ],
+   "ttft_code_s": [
+    5.47,
+    6.68
+   ],
+   "ttft_prose_s": [
+    14.67,
+    15.62
+   ]
+  },
+  "np8_at4": {
+   "code_agg": 200.7,
+   "code_per_stream": 66.6,
+   "prose_agg": 102.5,
+   "prose_per_stream": 28.5,
+   "ttft_s": 1.59
+  },
+  "np8_at8": {
+   "code_agg": 245.7,
+   "code_per_stream": 44.7,
+   "prose_agg": 118.6,
+   "prose_per_stream": 16.5,
+   "ttft_code_s": 4.49,
+   "ttft_prose_s": 2.66
+  },
+  "np8_at2": {
+   "code_agg": 209.6,
+   "code_per_stream": 127.4,
+   "ttft_s": 0.64,
+   "prose_agg": 87.8
+  }
  },
  "quant_compare": {
-  "q4_k_xl": {"medium": "144/150", "medium_wall_s": 576, "code_tps": 233.2, "prose_tps": 70.4, "tool_tps": 219.6, "prefill_16k_tps": 1817.9, "code_at4_agg": 239.8, "rag_at4_agg": 145.5, "vram_gib": [19.5, 17.0]},
-  "q5_k_m": {"medium": "144/150", "medium_wall_s": 692, "code_tps": 183.2, "prose_tps": 88.0, "tool_tps": 185.5, "prefill_16k_tps": 1729.6, "code_at4_agg": 222.0, "rag_at4_agg": 129.0, "vram_gib": [20.9, 18.7]}
+  "q4_k_xl": {
+   "medium": "144/150",
+   "medium_wall_s": 576,
+   "code_tps": 233.2,
+   "prose_tps": 70.4,
+   "tool_tps": 219.6,
+   "prefill_16k_tps": 1817.9,
+   "code_at4_agg": 239.8,
+   "rag_at4_agg": 145.5,
+   "vram_gib": [
+    19.5,
+    17.0
+   ]
+  },
+  "q5_k_m": {
+   "medium": "144/150",
+   "medium_wall_s": 692,
+   "code_tps": 183.2,
+   "prose_tps": 88.0,
+   "tool_tps": 185.5,
+   "prefill_16k_tps": 1729.6,
+   "code_at4_agg": 222.0,
+   "rag_at4_agg": 129.0,
+   "vram_gib": [
+    20.9,
+    18.7
+   ]
+  }
  },
  "sweep_cold": {
-  "columns": ["code", "prose", "tool", "prefill", "code_at4", "rag_ttft_cold_repeat", "rag_n1", "rag_n4", "vram_gib"],
-  "base": [231.5, 70.8, 219.6, 1815, 230.2, "2.75-0.44", 145.7, 148.7, "19.8+17.4"],
-  "b4096_ub1024": [232.3, 70.7, 218.5, 1855, 213.0, "2.86-0.43", 147.0, 143.0, "23.0+22.5"],
-  "b4096_ub2048": [233.3, 71.3, 218.3, 1563, 246.8],
-  "draft_dflash2": [232.6, null, 216.6],
-  "n_max_11": [201.9, 70.5, 167.0, 1818.2, 248.1],
-  "n_max_23": [231.3, null, 227.9],
-  "kv_q8_0_swa_q8_0": [207.1, 77.8, 215.2, 1810.2, 232.0, "1.23-0.43", 134.8, 144.7, "21.0+18.8"],
-  "mlock": [232.6, null, 214.6],
-  "np4": [232.8, null, 228.0],
-  "threads_16": [232.8, null, 232.7],
-  "swa_full_262144_np4": [185.9, 69.3, 219.4, 1908, 244.0, "2.24-0.34", 165.7, 225.2, "22.9+19.9"],
+  "columns": [
+   "code",
+   "prose",
+   "tool",
+   "prefill",
+   "code_at4",
+   "rag_ttft_cold_repeat",
+   "rag_n1",
+   "rag_n4",
+   "vram_gib"
+  ],
+  "base": [
+   231.5,
+   70.8,
+   219.6,
+   1815,
+   230.2,
+   "2.75-0.44",
+   145.7,
+   148.7,
+   "19.8+17.4"
+  ],
+  "b4096_ub1024": [
+   232.3,
+   70.7,
+   218.5,
+   1855,
+   213.0,
+   "2.86-0.43",
+   147.0,
+   143.0,
+   "23.0+22.5"
+  ],
+  "b4096_ub2048": [
+   233.3,
+   71.3,
+   218.3,
+   1563,
+   246.8
+  ],
+  "draft_dflash2": [
+   232.6,
+   null,
+   216.6
+  ],
+  "n_max_11": [
+   201.9,
+   70.5,
+   167.0,
+   1818.2,
+   248.1
+  ],
+  "n_max_23": [
+   231.3,
+   null,
+   227.9
+  ],
+  "kv_q8_0_swa_q8_0": [
+   207.1,
+   77.8,
+   215.2,
+   1810.2,
+   232.0,
+   "1.23-0.43",
+   134.8,
+   144.7,
+   "21.0+18.8"
+  ],
+  "mlock": [
+   232.6,
+   null,
+   214.6
+  ],
+  "np4": [
+   232.8,
+   null,
+   228.0
+  ],
+  "threads_16": [
+   232.8,
+   null,
+   232.7
+  ],
+  "swa_full_262144_np4": [
+   185.9,
+   69.3,
+   219.4,
+   1908,
+   244.0,
+   "2.24-0.34",
+   165.7,
+   225.2,
+   "22.9+19.9"
+  ],
   "row_split": "failed: device CUDA0 does not support split buffers"
  },
  "quality_packs_q4_k_xl": {
-  "medium": {"score": "144/150", "failed": ["SO-05", "SO-15", "DE-07"]},
+  "medium": {
+   "score": "144/150",
+   "failed": [
+    "SO-05",
+    "SO-15",
+    "DE-07"
+   ]
+  },
   "bugfind": "150/150",
   "cli40": "29/40",
-  "hermesagent20": {"score": "17/20", "failed": ["HA-08", "HA-11", "HA-13", "HA-16", "HA-20"], "reason": "verifier_fail"}
+  "hermesagent20": {
+   "score": "17/20",
+   "failed": [
+    "HA-08",
+    "HA-11",
+    "HA-13",
+    "HA-16",
+    "HA-20"
+   ],
+   "reason": "verifier_fail"
+  }
  },
  "rag_profile": {
-  "swa_full_np4": {"ttft_cold_s": 2.31, "ttft_repeat_s": 0.33, "n1_tps": 152.2, "n4_agg": 207.4, "n4_per_stream": 51.9, "vram_gib": [22.9, 19.9]},
-  "final_profile_probe": {"ttft_cold_s": 2.49, "ttft_repeat_s": 0.44, "n1_tps": 141.5, "n4_agg": 145.5, "n4_per_stream": 36.4}
+  "swa_full_np4": {
+   "ttft_cold_s": 2.31,
+   "ttft_repeat_s": 0.33,
+   "n1_tps": 152.2,
+   "n4_agg": 207.4,
+   "n4_per_stream": 51.9,
+   "vram_gib": [
+    22.9,
+    19.9
+   ]
+  },
+  "final_profile_probe": {
+   "ttft_cold_s": 2.49,
+   "ttft_repeat_s": 0.44,
+   "n1_tps": 141.5,
+   "n4_agg": 145.5,
+   "n4_per_stream": 36.4
+  }
  },
  "reasoning_effort": {
-  "default_xhigh": {"completion_tokens": 1737, "seconds": 21.0, "content_empty_at_512_tokens": true},
-  "low": {"completion_tokens": 411, "seconds": 5.0, "answer_same": true}
+  "default_xhigh": {
+   "completion_tokens": 1737,
+   "seconds": 21.0,
+   "content_empty_at_512_tokens": true
+  },
+  "low": {
+   "completion_tokens": 411,
+   "seconds": 5.0,
+   "answer_same": true
+  }
  },
  "power_trial": {
   "limit_w": 290,
-  "trial_350_w_reverted_unscored": {"prefill_tps": 1890.8, "prefill_baseline": "1809-1819", "code_tps": "about 249"}
+  "trial_350_w_reverted_unscored": {
+   "prefill_tps": 1890.8,
+   "prefill_baseline": "1809-1819",
+   "code_tps": "about 249"
+  }
  },
  "vllm_reference": {
   "engine": "vLLM 0.35 TP=2 NVFP4",
   "agg_at8": "278-291",
   "note": "same speed class; llama.cpp chosen because it needs no docker"
+ },
+ "draft_q8_0_test": {
+  "files": {
+   "dflash Q4_K_M": 1645665280,
+   "dflash Q8_0": 2959526912
+  },
+  "q4_k_m_warm": {
+   "code_c1": [
+    233.2,
+    248.6
+   ],
+   "accept_pct": [
+    42,
+    62
+   ],
+   "code_at4": [
+    200.7,
+    239.8
+   ],
+   "code_at8": 245.7,
+   "prose_at4": 102.5,
+   "prose_at8": 118.6,
+   "vram_gib": [
+    19.9,
+    17.4
+   ]
+  },
+  "q8_0_warm": {
+   "code_c1": 223.8,
+   "accept_pct_c1": 57.3,
+   "code_at4": 223.8,
+   "accept_pct_at4": 49.9,
+   "code_at8": 239.0,
+   "accept_pct_at8": 47.7,
+   "prose_c1": 70.1,
+   "prose_at4": 83.7,
+   "prose_at8": 121.8,
+   "vram_gib": [
+    21.9,
+    18.5
+   ],
+   "cold_code_c1": 214.4
+  },
+  "verdict": "no gain, +2 GiB GPU0, reverted to Q4_K_M"
  }
 }
