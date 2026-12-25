@@ -58,5 +58,11 @@
   "title": "Muse Glimmer 1.5 30B on one 3090 (Strata): 49/90 tok/s, best Russian 9.00 and code 9.50, and a default thinking mode that empties short answers",
   "result_type": "mixed",
   "verdict": "Muse Glimmer 1.5 30B is the best Russian-and-code quality measured on this pair so far (9.00 / 9.50) at a cost of 2-4x lower decode rate than the vLLM lanes (49/90 vs 112/202 tok/s), and its default reasoning level wastes the token budget on short answers; low-effort Russian quality and a second replica on GPU1 are the obvious next measurements."
+ },
+ {
+  "id": "3090D-11",
+  "title": "Muse Glimmer 1.5 30B on two 3090s with llama.cpp: 233-249 code / 70 prose tok/s, 8 x 262K slots, Q4_K_XL beats Q5_K_M and np8 clears the queue np4 builds",
+  "result_type": "mixed",
+  "verdict": "For the pair, Q4_K_XL on llama.cpp with np8, a 1M pool (262144 per slot) and KV q4_1 + SWA f16 is the best measured Glimmer setup: speed is hardware bound (dense 30B, no NVLink, draft acceptance 42 - 62 %), the quality packs are high on text and weaker on multi-step agent tasks. Glimmer always thinks: callers must pass reasoning_effort low for short answers or they pay 4x tokens and get empty content when the budget is small."
  }
 ]
