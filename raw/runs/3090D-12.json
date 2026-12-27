@@ -1,0 +1,3262 @@
+{
+ "id": "3090D-12",
+ "title": "gpu-unlock 2.0.0 on two passed-through RTX 3090s: BF16 GEMM 67 -> 105 TFLOP/s at 290 W and 124 at 370 W, warm HiDream frame 33.1 -> 24.1 s, quantized vLLM up to +11%",
+ "date": "2026-12-27",
+ "environment": {
+  "gpus": "2x NVIDIA GeForce RTX 3090 24 GB (MSI Gaming X Trio), vBIOS 94.02.42.00.F1, PCI 0000:01:00.0 and 0000:02:00.0, no NVLink (PHB), PCIe Gen3 x16",
+  "host": "Proxmox VE VM 200 (VFIO passthrough), Ubuntu 24.04.5, kernel 6.8.0-155-generic, driver 620.73.04, CUDA 13.5",
+  "fix": "Zagitta/gpu-unlock 2.0.0 (commit 7eb51bc), dkms package, NVIDIA inputs 610.43.03, param gpu_unlock.targets=0000:01:00.0,0000:02:00.0",
+  "clocks": "-lgc 210,1800 on both cards in all points",
+  "limits": "nvidia-smi -pl 250/270/290/310/330/350/370 on both cards; default 370, max 380",
+  "torch": "PyTorch 2.15.0+cu132, transformers 5.25.0, ComfyUI 0.47.0 + HiDream-O1 (hidream_o1_image_dev_fp8_scaled, 2048x2048, 28 steps), vLLM 0.35.0 serving Qwen4-35B-A3B W4A16 TP=2 (:8103), bge-reranker-v2-m3 fp16 via transformers"
+ },
+ "commands": [
+  "make inputs && make deb && sudo dpkg -i build/deb/gpu-unlock-firmware_2.0.0_all.deb build/deb/gpu-unlock-dkms_2.0.0_all.deb",
+  "GRUB_CMDLINE_LINUX_DEFAULT=\"console=tty1 console=ttyS0 gpu_unlock.targets=0000:01:00.0,0000:02:00.0\"; update-grub; restart VM",
+  "sudo journalctl -k -b | grep gpu_unlock",
+  "/home/hermes/fluxenv/bin/python bench_smoke.py --label on-290   # BF16 GEMM 8192x8192 + reranker 120 pairs",
+  "/home/hermes/fluxenv/bin/python hidream_bench.py --label on-290-hidream  # one fixed-prompt frame per lane",
+  "/home/hermes/fluxenv/bin/python matrix_run.py --phase B --stages qwen4 --out matrix_B_qwen.json",
+  "/home/hermes/fluxenv/bin/python matrix_run.py --phase B --stages gemm,rerank,hidream --out matrix_B_rest.json",
+  "/home/hermes/fluxenv/bin/python qwen_batch.py --watt 290 --n 8 --max-tokens 128",
+  "/home/hermes/fluxenv/bin/python matrix_run.py --phase A --stages gemm,rerank,hidream --out matrix_A_locked_rest.json   # locked, after a full power-off"
+ ],
+ "unlock_log": "both cards: stage=host ss0=0x88888888 ss1=0x8 ... stage=flr ... stage=handoff ret=0 ... gpu_unlock: unlocked (about 1 s per card)",
+ "results": {
+  "smoke_locked_290W": {
+   "gemm_tflops_gpu0_gpu1": [
+    67.06,
+    69.08
+   ],
+   "rerank_pairs_per_s": 111.5,
+   "hidream_first_frame_s": [
+    72.7,
+    72.7
+   ],
+   "hidream_core_max_c": [
+    67.97,
+    72.09
+   ],
+   "hidream_junction_max_c": [
+    72,
+    68
+   ]
+  },
+  "smoke_unlocked_290W": {
+   "gemm_tflops_gpu0_gpu1": [
+    106.37,
+    105.92
+   ],
+   "rerank_pairs_per_s": 159.2,
+   "hidream_first_frame_s": [
+    63.1,
+    63.1
+   ],
+   "hidream_core_max_c": [
+    69.69,
+    75.69
+   ],
+   "hidream_junction_max_c": [
+    78,
+    72
+   ]
+  },
+  "matrix_unlocked": {
+   "points_w": [
+    250,
+    270,
+    290,
+    310,
+    330,
+    350,
+    370
+   ],
+   "gemm_rerank_hidream": {
+    "250": {
+     "fwd": {
+      "phase": "B",
+      "watt": 250,
+      "dir": "fwd",
+      "cooldown_s": 0.0,
+      "time": "16:04:32",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        85.53,
+        12.9
+       ],
+       "0": [
+        84.72,
+        13.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.855,
+       "pairs_per_s": 140.4
+      },
+      "hidream": {
+       "sec": [
+        66.1,
+        66.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 66.31,
+        "temp_avg": 57.3,
+        "power_avg": 116.4,
+        "power_max": 250.39,
+        "sm_avg": 1278,
+        "sm_max": 1800.0,
+        "mem_avg": 7208,
+        "junction_max": 76,
+        "junction_avg": 64.4
+       },
+       "1": {
+        "temp_max": 72.78,
+        "temp_avg": 60.1,
+        "power_avg": 113.6,
+        "power_max": 250.45,
+        "sm_avg": 1220,
+        "sm_max": 1800.0,
+        "mem_avg": 6749,
+        "junction_max": 72,
+        "junction_avg": 61.1
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 250,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:17:30",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        88.56,
+        12.4
+       ],
+       "0": [
+        83.71,
+        13.1
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.891,
+       "pairs_per_s": 134.6
+      },
+      "hidream": {
+       "sec": [
+        24.3,
+        27.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 63.94,
+        "temp_avg": 60.6,
+        "power_avg": 213.1,
+        "power_max": 309.88,
+        "sm_avg": 1277,
+        "sm_max": 1800.0,
+        "mem_avg": 9038,
+        "junction_max": 76,
+        "junction_avg": 71.1
+       },
+       "1": {
+        "temp_max": 66.0,
+        "temp_avg": 60.9,
+        "power_avg": 201.0,
+        "power_max": 250.15,
+        "sm_avg": 1337,
+        "sm_max": 1800.0,
+        "mem_avg": 9038,
+        "junction_max": 68,
+        "junction_avg": 63.2
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "270": {
+     "fwd": {
+      "phase": "B",
+      "watt": 270,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:07:07",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        95.33,
+        11.5
+       ],
+       "0": [
+        93.34,
+        11.8
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.798,
+       "pairs_per_s": 150.3
+      },
+      "hidream": {
+       "sec": [
+        24.1,
+        24.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 65.47,
+        "temp_avg": 61.9,
+        "power_avg": 230.7,
+        "power_max": 304.46,
+        "sm_avg": 1367,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 76,
+        "junction_avg": 71.6
+       },
+       "1": {
+        "temp_max": 68.81,
+        "temp_avg": 64.0,
+        "power_avg": 219.3,
+        "power_max": 270.37,
+        "sm_avg": 1400,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 70,
+        "junction_avg": 66.1
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 270,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:16:36",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        95.16,
+        11.6
+       ],
+       "0": [
+        92.31,
+        11.9
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.799,
+       "pairs_per_s": 150.3
+      },
+      "hidream": {
+       "sec": [
+        24.1,
+        24.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 65.09,
+        "temp_avg": 61.3,
+        "power_avg": 232.2,
+        "power_max": 302.86,
+        "sm_avg": 1350,
+        "sm_max": 1800.0,
+        "mem_avg": 8976,
+        "junction_max": 76,
+        "junction_avg": 71.5
+       },
+       "1": {
+        "temp_max": 67.75,
+        "temp_avg": 62.3,
+        "power_avg": 220.4,
+        "power_max": 270.18,
+        "sm_avg": 1399,
+        "sm_max": 1800.0,
+        "mem_avg": 8976,
+        "junction_max": 68,
+        "junction_avg": 63.7
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "290": {
+     "fwd": {
+      "phase": "B",
+      "watt": 290,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:08:01",
+      "power_set": "All done.",
+      "gemm": {
+       "0": [
+        105.59,
+        10.4
+       ],
+       "1": [
+        104.17,
+        10.6
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.762,
+       "pairs_per_s": 157.5
+      },
+      "hidream": {
+       "sec": [
+        24.1,
+        24.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 66.34,
+        "temp_avg": 62.0,
+        "power_avg": 234.9,
+        "power_max": 290.02,
+        "sm_avg": 1437,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 76,
+        "junction_avg": 71.5
+       },
+       "1": {
+        "temp_max": 69.88,
+        "temp_avg": 63.8,
+        "power_avg": 232.7,
+        "power_max": 295.3,
+        "sm_avg": 1466,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 68,
+        "junction_avg": 64.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 290,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:15:43",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        105.33,
+        10.4
+       ],
+       "0": [
+        102.48,
+        10.7
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.754,
+       "pairs_per_s": 159.2
+      },
+      "hidream": {
+       "sec": [
+        24.1,
+        24.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 66.31,
+        "temp_avg": 61.9,
+        "power_avg": 235.6,
+        "power_max": 290.09,
+        "sm_avg": 1435,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 76,
+        "junction_avg": 72.1
+       },
+       "1": {
+        "temp_max": 69.78,
+        "temp_avg": 63.4,
+        "power_avg": 231.9,
+        "power_max": 290.04,
+        "sm_avg": 1465,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 68,
+        "junction_avg": 64.2
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "310": {
+     "fwd": {
+      "phase": "B",
+      "watt": 310,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:08:54",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        114.85,
+        9.6
+       ],
+       "0": [
+        109.52,
+        10.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.728,
+       "pairs_per_s": 164.7
+      },
+      "hidream": {
+       "sec": [
+        21.5,
+        24.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 67.34,
+        "temp_avg": 62.5,
+        "power_avg": 247.6,
+        "power_max": 310.11,
+        "sm_avg": 1487,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 76,
+        "junction_avg": 71.6
+       },
+       "1": {
+        "temp_max": 70.97,
+        "temp_avg": 64.1,
+        "power_avg": 237.2,
+        "power_max": 310.71,
+        "sm_avg": 1514,
+        "sm_max": 1800.0,
+        "mem_avg": 8986,
+        "junction_max": 68,
+        "junction_avg": 64.1
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 310,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:14:51",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        113.75,
+        9.7
+       ],
+       "0": [
+        112.25,
+        9.8
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.731,
+       "pairs_per_s": 164.2
+      },
+      "hidream": {
+       "sec": [
+        21.3,
+        21.6
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 67.56,
+        "temp_avg": 63.0,
+        "power_avg": 264.2,
+        "power_max": 337.28,
+        "sm_avg": 1450,
+        "sm_max": 1800.0,
+        "mem_avg": 8932,
+        "junction_max": 76,
+        "junction_avg": 72.5
+       },
+       "1": {
+        "temp_max": 71.66,
+        "temp_avg": 65.1,
+        "power_avg": 249.5,
+        "power_max": 310.33,
+        "sm_avg": 1491,
+        "sm_max": 1800.0,
+        "mem_avg": 8932,
+        "junction_max": 68,
+        "junction_avg": 64.2
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "330": {
+     "fwd": {
+      "phase": "B",
+      "watt": 330,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:09:48",
+      "power_set": "All done.",
+      "gemm": {
+       "0": [
+        117.34,
+        9.4
+       ],
+       "1": [
+        116.92,
+        9.4
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.709,
+       "pairs_per_s": 169.4
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 68.5,
+        "temp_avg": 63.2,
+        "power_avg": 272.8,
+        "power_max": 330.09,
+        "sm_avg": 1492,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 76,
+        "junction_avg": 71.8
+       },
+       "1": {
+        "temp_max": 72.59,
+        "temp_avg": 65.7,
+        "power_avg": 271.0,
+        "power_max": 350.43,
+        "sm_avg": 1524,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 68,
+        "junction_avg": 63.9
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 330,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:14:01",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        117.88,
+        9.3
+       ],
+       "0": [
+        113.75,
+        9.7
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.709,
+       "pairs_per_s": 169.1
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 68.78,
+        "temp_avg": 63.5,
+        "power_avg": 277.8,
+        "power_max": 330.55,
+        "sm_avg": 1492,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 76,
+        "junction_avg": 72.4
+       },
+       "1": {
+        "temp_max": 73.44,
+        "temp_avg": 66.1,
+        "power_avg": 268.0,
+        "power_max": 330.55,
+        "sm_avg": 1524,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 68,
+        "junction_avg": 64.1
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "350": {
+     "fwd": {
+      "phase": "B",
+      "watt": 350,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:10:38",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        122.6,
+        9.0
+       ],
+       "0": [
+        118.79,
+        9.3
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.689,
+       "pairs_per_s": 174.1
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 69.81,
+        "temp_avg": 64.1,
+        "power_avg": 284.4,
+        "power_max": 350.17,
+        "sm_avg": 1537,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 78,
+        "junction_avg": 72.2
+       },
+       "1": {
+        "temp_max": 74.78,
+        "temp_avg": 66.9,
+        "power_avg": 282.0,
+        "power_max": 363.67,
+        "sm_avg": 1552,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 68,
+        "junction_avg": 64.2
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 350,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:13:10",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        121.38,
+        9.1
+       ],
+       "0": [
+        117.9,
+        9.3
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.689,
+       "pairs_per_s": 174.2
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 69.84,
+        "temp_avg": 64.3,
+        "power_avg": 283.2,
+        "power_max": 350.53,
+        "sm_avg": 1536,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 78,
+        "junction_avg": 72.8
+       },
+       "1": {
+        "temp_max": 75.12,
+        "temp_avg": 67.2,
+        "power_avg": 281.8,
+        "power_max": 350.64,
+        "sm_avg": 1556,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 68,
+        "junction_avg": 64.1
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "370": {
+     "fwd": {
+      "phase": "B",
+      "watt": 370,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:11:29",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        125.55,
+        8.8
+       ],
+       "0": [
+        122.82,
+        9.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.675,
+       "pairs_per_s": 177.8
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.22,
+        "temp_avg": 65.1,
+        "power_avg": 294.8,
+        "power_max": 370.52,
+        "sm_avg": 1572,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 78,
+        "junction_avg": 72.7
+       },
+       "1": {
+        "temp_max": 76.69,
+        "temp_avg": 68.2,
+        "power_avg": 292.5,
+        "power_max": 370.5,
+        "sm_avg": 1586,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 70,
+        "junction_avg": 64.4
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 370,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:12:20",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        126.82,
+        8.7
+       ],
+       "0": [
+        121.65,
+        9.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 0.674,
+       "pairs_per_s": 178.1
+      },
+      "hidream": {
+       "sec": [
+        21.1,
+        21.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 70.94,
+        "temp_avg": 64.7,
+        "power_avg": 294.5,
+        "power_max": 370.15,
+        "sm_avg": 1568,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 78,
+        "junction_avg": 72.9
+       },
+       "1": {
+        "temp_max": 76.84,
+        "temp_avg": 68.2,
+        "power_avg": 293.6,
+        "power_max": 369.98,
+        "sm_avg": 1578,
+        "sm_max": 1800.0,
+        "mem_avg": 8920,
+        "junction_max": 68,
+        "junction_avg": 64.4
+       }
+      },
+      "xid_delta": 0
+     }
+    }
+   },
+   "qwen4": {
+    "250": {
+     "fwd": {
+      "phase": "B",
+      "watt": 250,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:55:44",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.258,
+       "decode_s": 1.33,
+       "tok_per_s": 105.7,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.94,
+        "temp_avg": 56.2,
+        "power_avg": 102.7,
+        "power_max": 207.74,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 58.16,
+        "temp_avg": 52.3,
+        "power_avg": 106.6,
+        "power_max": 201.56,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 62,
+        "junction_avg": 58.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 250,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "16:03:25",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.248,
+       "decode_s": 1.33,
+       "tok_per_s": 105.1,
+       "chunks": 141
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.75,
+        "temp_avg": 56.0,
+        "power_avg": 108.1,
+        "power_max": 212.78,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 62.53,
+        "temp_avg": 56.4,
+        "power_avg": 99.2,
+        "power_max": 204.55,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 62,
+        "junction_avg": 59.0
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "270": {
+     "fwd": {
+      "phase": "B",
+      "watt": 270,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:56:21",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.25,
+       "decode_s": 1.36,
+       "tok_per_s": 106.3,
+       "chunks": 146
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.75,
+        "temp_avg": 56.0,
+        "power_avg": 110.3,
+        "power_max": 213.07,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 55.84,
+        "temp_avg": 49.8,
+        "power_avg": 107.1,
+        "power_max": 200.15,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 57.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 270,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "16:02:48",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.243,
+       "decode_s": 1.33,
+       "tok_per_s": 105.6,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.91,
+        "temp_avg": 56.5,
+        "power_avg": 108.2,
+        "power_max": 212.46,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 61.94,
+        "temp_avg": 55.6,
+        "power_avg": 85.8,
+        "power_max": 203.75,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 62,
+        "junction_avg": 58.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "290": {
+     "fwd": {
+      "phase": "B",
+      "watt": 290,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:56:58",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.238,
+       "decode_s": 1.33,
+       "tok_per_s": 105.7,
+       "chunks": 141
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.72,
+        "temp_avg": 56.0,
+        "power_avg": 83.7,
+        "power_max": 213.93,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 54.12,
+        "temp_avg": 47.8,
+        "power_avg": 107.9,
+        "power_max": 201.76,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 54.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 290,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "16:02:11",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.245,
+       "decode_s": 1.35,
+       "tok_per_s": 106.4,
+       "chunks": 145
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.06,
+        "temp_avg": 56.6,
+        "power_avg": 107.3,
+        "power_max": 212.43,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.5
+       },
+       "1": {
+        "temp_max": 61.06,
+        "temp_avg": 54.8,
+        "power_avg": 109.7,
+        "power_max": 204.91,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 57.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "310": {
+     "fwd": {
+      "phase": "B",
+      "watt": 310,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:57:35",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.239,
+       "decode_s": 1.43,
+       "tok_per_s": 103.7,
+       "chunks": 149
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.72,
+        "temp_avg": 56.2,
+        "power_avg": 103.8,
+        "power_max": 212.53,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 52.59,
+        "temp_avg": 45.8,
+        "power_avg": 108.3,
+        "power_max": 201.46,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 310,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:01:33",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.243,
+       "decode_s": 1.44,
+       "tok_per_s": 105.6,
+       "chunks": 153
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.38,
+        "temp_avg": 56.9,
+        "power_avg": 82.9,
+        "power_max": 211.38,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 60.53,
+        "temp_avg": 54.1,
+        "power_avg": 109.3,
+        "power_max": 203.76,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 57.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "330": {
+     "fwd": {
+      "phase": "B",
+      "watt": 330,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:58:12",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.258,
+       "decode_s": 1.34,
+       "tok_per_s": 106.0,
+       "chunks": 143
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.69,
+        "temp_avg": 55.9,
+        "power_avg": 108.9,
+        "power_max": 212.24,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 51.72,
+        "temp_avg": 45.0,
+        "power_avg": 99.9,
+        "power_max": 198.97,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 330,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "16:01:07",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.253,
+       "decode_s": 1.33,
+       "tok_per_s": 103.2,
+       "chunks": 138
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.78,
+        "temp_avg": 56.4,
+        "power_avg": 109.7,
+        "power_max": 212.07,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 58.94,
+        "temp_avg": 52.7,
+        "power_avg": 84.0,
+        "power_max": 199.93,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 56.0
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "350": {
+     "fwd": {
+      "phase": "B",
+      "watt": 350,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "15:58:39",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.253,
+       "decode_s": 1.36,
+       "tok_per_s": 106.7,
+       "chunks": 146
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.47,
+        "temp_avg": 57.0,
+        "power_avg": 98.6,
+        "power_max": 212.6,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 53.88,
+        "temp_avg": 47.2,
+        "power_avg": 107.0,
+        "power_max": 199.23,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 350,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "16:00:30",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.243,
+       "decode_s": 1.35,
+       "tok_per_s": 104.5,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.94,
+        "temp_avg": 56.4,
+        "power_avg": 107.1,
+        "power_max": 211.6,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 58.06,
+        "temp_avg": 51.5,
+        "power_avg": 108.4,
+        "power_max": 200.91,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 55.0
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "370": {
+     "fwd": {
+      "phase": "B",
+      "watt": 370,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "15:59:16",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.251,
+       "decode_s": 1.33,
+       "tok_per_s": 106.5,
+       "chunks": 143
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.22,
+        "temp_avg": 56.6,
+        "power_avg": 82.6,
+        "power_max": 211.19,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 55.34,
+        "temp_avg": 48.7,
+        "power_avg": 105.8,
+        "power_max": 199.82,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "B",
+      "watt": 370,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "15:59:53",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.249,
+       "decode_s": 1.34,
+       "tok_per_s": 106.5,
+       "chunks": 144
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.06,
+        "temp_avg": 56.5,
+        "power_avg": 103.4,
+        "power_max": 212.24,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 56.72,
+        "temp_avg": 50.2,
+        "power_avg": 106.8,
+        "power_max": 199.69,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 54.0
+       }
+      },
+      "xid_delta": 0
+     }
+    }
+   }
+  },
+  "qwen4_batch8": {
+   "batch8-290W": {
+    "n": 8,
+    "max_tokens": 128,
+    "wall_s": 3.6,
+    "total_tokens": 562,
+    "agg_tok_per_s": 156.2,
+    "ttft_min": 0.448,
+    "ttft_max": 2.636,
+    "errors": [],
+    "per_req": {
+     "4": {
+      "ttft_s": 0.448,
+      "sec": 1.78,
+      "tokens": 70
+     },
+     "3": {
+      "ttft_s": 0.448,
+      "sec": 1.79,
+      "tokens": 70
+     },
+     "1": {
+      "ttft_s": 0.882,
+      "sec": 2.23,
+      "tokens": 71
+     },
+     "7": {
+      "ttft_s": 0.884,
+      "sec": 2.23,
+      "tokens": 71
+     },
+     "5": {
+      "ttft_s": 2.633,
+      "sec": 3.54,
+      "tokens": 67
+     },
+     "6": {
+      "ttft_s": 2.189,
+      "sec": 3.55,
+      "tokens": 71
+     },
+     "2": {
+      "ttft_s": 2.19,
+      "sec": 3.56,
+      "tokens": 71
+     },
+     "0": {
+      "ttft_s": 2.636,
+      "sec": 3.59,
+      "tokens": 71
+     }
+    }
+   },
+   "batch8-370W": {
+    "n": 8,
+    "max_tokens": 128,
+    "wall_s": 3.71,
+    "total_tokens": 568,
+    "agg_tok_per_s": 153.2,
+    "ttft_min": 0.259,
+    "ttft_max": 2.736,
+    "errors": [],
+    "per_req": {
+     "5": {
+      "ttft_s": 0.866,
+      "sec": 1.79,
+      "tokens": 69
+     },
+     "3": {
+      "ttft_s": 0.259,
+      "sec": 1.8,
+      "tokens": 72
+     },
+     "2": {
+      "ttft_s": 0.868,
+      "sec": 1.81,
+      "tokens": 70
+     },
+     "1": {
+      "ttft_s": 0.867,
+      "sec": 2.08,
+      "tokens": 71
+     },
+     "4": {
+      "ttft_s": 2.078,
+      "sec": 3.63,
+      "tokens": 70
+     },
+     "6": {
+      "ttft_s": 2.486,
+      "sec": 3.66,
+      "tokens": 71
+     },
+     "0": {
+      "ttft_s": 2.736,
+      "sec": 3.67,
+      "tokens": 71
+     },
+     "7": {
+      "ttft_s": 2.487,
+      "sec": 3.7,
+      "tokens": 74
+     }
+    }
+   }
+  },
+  "qwen4_batch8_monitor": {
+   "batch8-290W": {
+    "0": {
+     "temp_max": 55.44,
+     "temp_avg": 53.5,
+     "power_avg": 167.3,
+     "power_max": 205.94,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 66,
+     "junction_avg": 63.1
+    },
+    "1": {
+     "temp_max": 56.16,
+     "temp_avg": 53.4,
+     "power_avg": 161.2,
+     "power_max": 199.09,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 60,
+     "junction_avg": 58.6
+    }
+   },
+   "batch8-370W": {
+    "0": {
+     "temp_max": 55.78,
+     "temp_avg": 54.1,
+     "power_avg": 163.2,
+     "power_max": 207.57,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 68,
+     "junction_avg": 64.3
+    },
+    "1": {
+     "temp_max": 56.47,
+     "temp_avg": 53.7,
+     "power_avg": 157.0,
+     "power_max": 199.04,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 60,
+     "junction_avg": 59.0
+    }
+   }
+  },
+  "note_unlock_persistence": "After the first unlock the speed selectors survive a VM restart and even PCI remove/rescan; only removing card power resets them. A full power-off then power-on without the param returns both cards to locked (verified: GEMM 71.5/72.6 TFLOP/s at 320 W); a cold power-on with the param unlocks both again.",
+  "note_gddr6": "memory junction from /home/hermes/gddr6/build/bin/gddr6 (NVML/nvidia-smi report N/A in this VM)",
+  "matrix_locked": {
+   "points_w": [
+    250,
+    270,
+    290,
+    310,
+    330,
+    350,
+    370
+   ],
+   "gemm_rerank_hidream": {
+    "250": {
+     "fwd": {
+      "phase": "A",
+      "watt": 250,
+      "dir": "fwd",
+      "cooldown_s": 0.0,
+      "time": "16:41:03",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        64.16,
+        17.1
+       ],
+       "0": [
+        61.21,
+        18.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.152,
+       "pairs_per_s": 104.1
+      },
+      "hidream": {
+       "sec": [
+        72.1,
+        72.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 62.12,
+        "temp_avg": 50.4,
+        "power_avg": 159.5,
+        "power_max": 250.12,
+        "sm_avg": 1655,
+        "sm_max": 1800.0,
+        "mem_avg": 9062,
+        "junction_max": 66,
+        "junction_avg": 57.3
+       },
+       "1": {
+        "temp_max": 64.66,
+        "temp_avg": 51.1,
+        "power_avg": 153.7,
+        "power_max": 249.91,
+        "sm_avg": 1666,
+        "sm_max": 1800.0,
+        "mem_avg": 9062,
+        "junction_max": 60,
+        "junction_avg": 52.4
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 250,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:55:34",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        63.29,
+        17.4
+       ],
+       "0": [
+        58.62,
+        18.8
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.156,
+       "pairs_per_s": 103.8
+      },
+      "hidream": {
+       "sec": [
+        36.1,
+        36.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 66.34,
+        "temp_avg": 63.0,
+        "power_avg": 219.4,
+        "power_max": 250.07,
+        "sm_avg": 1585,
+        "sm_max": 1800.0,
+        "mem_avg": 9142,
+        "junction_max": 76,
+        "junction_avg": 71.5
+       },
+       "1": {
+        "temp_max": 69.12,
+        "temp_avg": 64.5,
+        "power_avg": 216.5,
+        "power_max": 250.11,
+        "sm_avg": 1614,
+        "sm_max": 1800.0,
+        "mem_avg": 9142,
+        "junction_max": 68,
+        "junction_avg": 64.3
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "270": {
+     "fwd": {
+      "phase": "A",
+      "watt": 270,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:42:56",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        65.05,
+        16.9
+       ],
+       "0": [
+        64.6,
+        17.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.116,
+       "pairs_per_s": 107.5
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.5
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 66.69,
+        "temp_avg": 63.5,
+        "power_avg": 243.1,
+        "power_max": 269.95,
+        "sm_avg": 1629,
+        "sm_max": 1800.0,
+        "mem_avg": 9117,
+        "junction_max": 72,
+        "junction_avg": 67.8
+       },
+       "1": {
+        "temp_max": 67.5,
+        "temp_avg": 62.4,
+        "power_avg": 233.1,
+        "power_max": 270.02,
+        "sm_avg": 1656,
+        "sm_max": 1800.0,
+        "mem_avg": 9117,
+        "junction_max": 64,
+        "junction_avg": 59.8
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 270,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:54:30",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        65.83,
+        16.7
+       ],
+       "0": [
+        63.72,
+        17.3
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.114,
+       "pairs_per_s": 107.7
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.6
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 67.72,
+        "temp_avg": 64.1,
+        "power_avg": 243.1,
+        "power_max": 270.1,
+        "sm_avg": 1625,
+        "sm_max": 1800.0,
+        "mem_avg": 9117,
+        "junction_max": 76,
+        "junction_avg": 71.9
+       },
+       "1": {
+        "temp_max": 71.09,
+        "temp_avg": 66.1,
+        "power_avg": 234.6,
+        "power_max": 269.7,
+        "sm_avg": 1649,
+        "sm_max": 1800.0,
+        "mem_avg": 9117,
+        "junction_max": 68,
+        "junction_avg": 64.7
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "290": {
+     "fwd": {
+      "phase": "A",
+      "watt": 290,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:44:00",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        68.08,
+        16.1
+       ],
+       "0": [
+        66.25,
+        16.6
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.083,
+       "pairs_per_s": 110.8
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 67.72,
+        "temp_avg": 63.7,
+        "power_avg": 256.2,
+        "power_max": 289.41,
+        "sm_avg": 1671,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 72,
+        "junction_avg": 69.3
+       },
+       "1": {
+        "temp_max": 70.28,
+        "temp_avg": 64.9,
+        "power_avg": 251.4,
+        "power_max": 289.62,
+        "sm_avg": 1689,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 64,
+        "junction_avg": 61.7
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 290,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:53:27",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        68.07,
+        16.2
+       ],
+       "0": [
+        66.66,
+        16.5
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.082,
+       "pairs_per_s": 110.9
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 69.0,
+        "temp_avg": 65.0,
+        "power_avg": 258.3,
+        "power_max": 289.74,
+        "sm_avg": 1668,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 72.1
+       },
+       "1": {
+        "temp_max": 73.06,
+        "temp_avg": 67.5,
+        "power_avg": 248.8,
+        "power_max": 289.48,
+        "sm_avg": 1681,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.8
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "310": {
+     "fwd": {
+      "phase": "A",
+      "watt": 310,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:45:03",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        69.76,
+        15.8
+       ],
+       "0": [
+        68.45,
+        16.1
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.058,
+       "pairs_per_s": 113.4
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 69.5,
+        "temp_avg": 64.9,
+        "power_avg": 271.3,
+        "power_max": 309.45,
+        "sm_avg": 1708,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 74,
+        "junction_avg": 70.0
+       },
+       "1": {
+        "temp_max": 72.97,
+        "temp_avg": 66.9,
+        "power_avg": 259.9,
+        "power_max": 309.44,
+        "sm_avg": 1718,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 66,
+        "junction_avg": 62.8
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 310,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:52:24",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        70.49,
+        15.6
+       ],
+       "0": [
+        67.84,
+        16.2
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.055,
+       "pairs_per_s": 113.8
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 70.59,
+        "temp_avg": 65.9,
+        "power_avg": 270.3,
+        "power_max": 309.45,
+        "sm_avg": 1705,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 72.1
+       },
+       "1": {
+        "temp_max": 75.16,
+        "temp_avg": 68.7,
+        "power_avg": 261.0,
+        "power_max": 309.75,
+        "sm_avg": 1713,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.7
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "330": {
+     "fwd": {
+      "phase": "A",
+      "watt": 330,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:46:06",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        71.29,
+        15.4
+       ],
+       "0": [
+        69.57,
+        15.8
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.038,
+       "pairs_per_s": 115.6
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.09,
+        "temp_avg": 65.8,
+        "power_avg": 278.9,
+        "power_max": 328.11,
+        "sm_avg": 1729,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 71.2
+       },
+       "1": {
+        "temp_max": 74.94,
+        "temp_avg": 68.0,
+        "power_avg": 265.0,
+        "power_max": 319.55,
+        "sm_avg": 1729,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 63.4
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 330,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:51:21",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        72.21,
+        15.2
+       ],
+       "0": [
+        70.3,
+        15.6
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.039,
+       "pairs_per_s": 115.5
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.88,
+        "temp_avg": 66.5,
+        "power_avg": 279.1,
+        "power_max": 328.57,
+        "sm_avg": 1728,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 72.3
+       },
+       "1": {
+        "temp_max": 76.41,
+        "temp_avg": 69.3,
+        "power_avg": 271.5,
+        "power_max": 324.85,
+        "sm_avg": 1729,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 70,
+        "junction_avg": 64.8
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "350": {
+     "fwd": {
+      "phase": "A",
+      "watt": 350,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:47:09",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        74.39,
+        14.8
+       ],
+       "0": [
+        71.96,
+        15.3
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.039,
+       "pairs_per_s": 115.5
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.31,
+        "temp_avg": 65.9,
+        "power_avg": 280.7,
+        "power_max": 329.36,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 71.5
+       },
+       "1": {
+        "temp_max": 75.69,
+        "temp_avg": 68.7,
+        "power_avg": 266.3,
+        "power_max": 323.86,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 350,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:50:18",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        73.67,
+        14.9
+       ],
+       "0": [
+        72.46,
+        15.2
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.04,
+       "pairs_per_s": 115.4
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.78,
+        "temp_avg": 66.3,
+        "power_avg": 281.7,
+        "power_max": 330.78,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 72.1
+       },
+       "1": {
+        "temp_max": 76.31,
+        "temp_avg": 69.2,
+        "power_avg": 268.0,
+        "power_max": 324.23,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "370": {
+     "fwd": {
+      "phase": "A",
+      "watt": 370,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "16:48:12",
+      "power_set": "All done.",
+      "gemm": {
+       "1": [
+        74.24,
+        14.8
+       ],
+       "0": [
+        73.45,
+        15.0
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.038,
+       "pairs_per_s": 115.7
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.47,
+        "temp_avg": 66.2,
+        "power_avg": 281.0,
+        "power_max": 330.03,
+        "sm_avg": 1731,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 71.4
+       },
+       "1": {
+        "temp_max": 76.03,
+        "temp_avg": 68.9,
+        "power_avg": 267.0,
+        "power_max": 323.73,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.2
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 370,
+      "dir": "rev",
+      "cooldown_s": 20.1,
+      "time": "16:49:15",
+      "power_set": "All done.",
+      "gemm": {
+       "0": [
+        74.43,
+        14.8
+       ],
+       "1": [
+        74.16,
+        14.8
+       ]
+      },
+      "rerank": {
+       "pairs": 120,
+       "batch": 8,
+       "seq_len": 695,
+       "sec": 1.039,
+       "pairs_per_s": 115.5
+      },
+      "hidream": {
+       "sec": [
+        33.1,
+        33.1
+       ],
+       "ok": [
+        true,
+        true
+       ]
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 71.69,
+        "temp_avg": 66.3,
+        "power_avg": 281.4,
+        "power_max": 329.93,
+        "sm_avg": 1731,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 76,
+        "junction_avg": 71.9
+       },
+       "1": {
+        "temp_max": 76.19,
+        "temp_avg": 69.1,
+        "power_avg": 267.1,
+        "power_max": 323.79,
+        "sm_avg": 1730,
+        "sm_max": 1800.0,
+        "mem_avg": 9111,
+        "junction_max": 68,
+        "junction_avg": 64.5
+       }
+      },
+      "xid_delta": 0
+     }
+    }
+   },
+   "qwen4": {
+    "250": {
+     "fwd": {
+      "phase": "A",
+      "watt": 250,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "17:01:28",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.285,
+       "decode_s": 1.34,
+       "tok_per_s": 105.2,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 59.91,
+        "temp_avg": 55.9,
+        "power_avg": 106.1,
+        "power_max": 209.01,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 61.5
+       },
+       "1": {
+        "temp_max": 60.69,
+        "temp_avg": 54.9,
+        "power_avg": 108.9,
+        "power_max": 203.1,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 64,
+        "junction_avg": 60.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 250,
+      "dir": "rev",
+      "cooldown_s": 40.2,
+      "time": "17:09:49",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.271,
+       "decode_s": 1.35,
+       "tok_per_s": 104.0,
+       "chunks": 141
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.97,
+        "temp_avg": 56.7,
+        "power_avg": 109.6,
+        "power_max": 209.68,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 60.56,
+        "temp_avg": 54.2,
+        "power_avg": 108.8,
+        "power_max": 203.33,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 57.0
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "270": {
+     "fwd": {
+      "phase": "A",
+      "watt": 270,
+      "dir": "fwd",
+      "cooldown_s": 20.1,
+      "time": "17:01:55",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.271,
+       "decode_s": 1.37,
+       "tok_per_s": 102.7,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.56,
+        "temp_avg": 56.4,
+        "power_avg": 110.9,
+        "power_max": 209.48,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 58.81,
+        "temp_avg": 52.7,
+        "power_avg": 83.5,
+        "power_max": 198.9,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 62,
+        "junction_avg": 59.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 270,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "17:09:02",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.275,
+       "decode_s": 1.4,
+       "tok_per_s": 103.6,
+       "chunks": 146
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.38,
+        "temp_avg": 57.2,
+        "power_avg": 111.4,
+        "power_max": 209.82,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 59.88,
+        "temp_avg": 53.6,
+        "power_avg": 108.3,
+        "power_max": 202.43,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 56.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "290": {
+     "fwd": {
+      "phase": "A",
+      "watt": 290,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "17:02:32",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.271,
+       "decode_s": 1.38,
+       "tok_per_s": 104.2,
+       "chunks": 145
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.53,
+        "temp_avg": 56.1,
+        "power_avg": 87.5,
+        "power_max": 208.55,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 56.19,
+        "temp_avg": 49.9,
+        "power_avg": 105.3,
+        "power_max": 197.94,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 56.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 290,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "17:08:25",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.278,
+       "decode_s": 1.37,
+       "tok_per_s": 103.1,
+       "chunks": 142
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.12,
+        "temp_avg": 56.7,
+        "power_avg": 111.6,
+        "power_max": 208.56,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 59.09,
+        "temp_avg": 52.9,
+        "power_avg": 99.8,
+        "power_max": 200.78,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 60,
+        "junction_avg": 56.0
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "310": {
+     "fwd": {
+      "phase": "A",
+      "watt": 310,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "17:03:09",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.27,
+       "decode_s": 1.38,
+       "tok_per_s": 103.1,
+       "chunks": 143
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.66,
+        "temp_avg": 56.6,
+        "power_avg": 112.1,
+        "power_max": 209.3,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 54.44,
+        "temp_avg": 48.0,
+        "power_avg": 81.6,
+        "power_max": 194.53,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 54.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 310,
+      "dir": "rev",
+      "cooldown_s": 40.2,
+      "time": "17:07:48",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.27,
+       "decode_s": 1.35,
+       "tok_per_s": 102.7,
+       "chunks": 140
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.81,
+        "temp_avg": 56.5,
+        "power_avg": 87.7,
+        "power_max": 208.73,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 58.03,
+        "temp_avg": 51.9,
+        "power_avg": 106.6,
+        "power_max": 200.86,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 55.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "330": {
+     "fwd": {
+      "phase": "A",
+      "watt": 330,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "17:03:46",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.271,
+       "decode_s": 1.38,
+       "tok_per_s": 103.9,
+       "chunks": 144
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.84,
+        "temp_avg": 56.5,
+        "power_avg": 102.4,
+        "power_max": 209.68,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 62.5
+       },
+       "1": {
+        "temp_max": 53.34,
+        "temp_avg": 46.5,
+        "power_avg": 105.9,
+        "power_max": 200.47,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 54.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 330,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "17:07:01",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.27,
+       "decode_s": 1.37,
+       "tok_per_s": 104.1,
+       "chunks": 144
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.16,
+        "temp_avg": 56.8,
+        "power_avg": 113.2,
+        "power_max": 210.96,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.5
+       },
+       "1": {
+        "temp_max": 57.06,
+        "temp_avg": 50.7,
+        "power_avg": 96.5,
+        "power_max": 199.51,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 58,
+        "junction_avg": 54.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "350": {
+     "fwd": {
+      "phase": "A",
+      "watt": 350,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "17:04:23",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.27,
+       "decode_s": 1.25,
+       "tok_per_s": 103.3,
+       "chunks": 130
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.06,
+        "temp_avg": 56.6,
+        "power_avg": 113.5,
+        "power_max": 211.45,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.5
+       },
+       "1": {
+        "temp_max": 52.44,
+        "temp_avg": 45.9,
+        "power_avg": 103.3,
+        "power_max": 199.12,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 350,
+      "dir": "rev",
+      "cooldown_s": 40.2,
+      "time": "17:06:24",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.269,
+       "decode_s": 1.38,
+       "tok_per_s": 99.3,
+       "chunks": 138
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 60.91,
+        "temp_avg": 56.5,
+        "power_avg": 87.5,
+        "power_max": 208.47,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 55.62,
+        "temp_avg": 49.4,
+        "power_avg": 106.0,
+        "power_max": 199.69,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     }
+    },
+    "370": {
+     "fwd": {
+      "phase": "A",
+      "watt": 370,
+      "dir": "fwd",
+      "cooldown_s": 30.2,
+      "time": "17:05:00",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.27,
+       "decode_s": 1.35,
+       "tok_per_s": 104.0,
+       "chunks": 141
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.09,
+        "temp_avg": 56.7,
+        "power_avg": 113.7,
+        "power_max": 211.39,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 68,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 52.41,
+        "temp_avg": 45.4,
+        "power_avg": 101.2,
+        "power_max": 198.02,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.0
+       }
+      },
+      "xid_delta": 0
+     },
+     "rev": {
+      "phase": "A",
+      "watt": 370,
+      "dir": "rev",
+      "cooldown_s": 30.2,
+      "time": "17:05:37",
+      "power_set": "All done.",
+      "qwen4": {
+       "ttft_s": 0.271,
+       "decode_s": 1.36,
+       "tok_per_s": 104.1,
+       "chunks": 143
+      },
+      "monitor": {
+       "0": {
+        "temp_max": 61.28,
+        "temp_avg": 56.9,
+        "power_avg": 113.5,
+        "power_max": 211.1,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 70,
+        "junction_avg": 63.0
+       },
+       "1": {
+        "temp_max": 54.59,
+        "temp_avg": 47.8,
+        "power_avg": 100.6,
+        "power_max": 199.86,
+        "sm_avg": 1002,
+        "sm_max": 1800.0,
+        "mem_avg": 4953,
+        "junction_max": 56,
+        "junction_avg": 52.5
+       }
+      },
+      "xid_delta": 0
+     }
+    }
+   }
+  },
+  "qwen4_batch8_locked": {
+   "batch8-290W": {
+    "n": 8,
+    "max_tokens": 128,
+    "wall_s": 3.97,
+    "total_tokens": 559,
+    "agg_tok_per_s": 140.9,
+    "ttft_min": 0.271,
+    "ttft_max": 3.012,
+    "errors": [],
+    "per_req": {
+     "1": {
+      "ttft_s": 0.973,
+      "sec": 1.89,
+      "tokens": 66
+     },
+     "5": {
+      "ttft_s": 0.271,
+      "sec": 2.16,
+      "tokens": 70
+     },
+     "7": {
+      "ttft_s": 0.974,
+      "sec": 2.44,
+      "tokens": 70
+     },
+     "0": {
+      "ttft_s": 0.973,
+      "sec": 2.74,
+      "tokens": 73
+     },
+     "2": {
+      "ttft_s": 2.161,
+      "sec": 3.85,
+      "tokens": 69
+     },
+     "3": {
+      "ttft_s": 2.435,
+      "sec": 3.89,
+      "tokens": 70
+     },
+     "6": {
+      "ttft_s": 2.716,
+      "sec": 3.92,
+      "tokens": 70
+     },
+     "4": {
+      "ttft_s": 3.012,
+      "sec": 3.96,
+      "tokens": 71
+     }
+    }
+   },
+   "batch8-370W": {
+    "n": 8,
+    "max_tokens": 128,
+    "wall_s": 4.01,
+    "total_tokens": 560,
+    "agg_tok_per_s": 139.7,
+    "ttft_min": 0.304,
+    "ttft_max": 3.044,
+    "errors": [],
+    "per_req": {
+     "3": {
+      "ttft_s": 0.304,
+      "sec": 1.97,
+      "tokens": 71
+     },
+     "1": {
+      "ttft_s": 1.002,
+      "sec": 1.97,
+      "tokens": 69
+     },
+     "4": {
+      "ttft_s": 1.004,
+      "sec": 2.5,
+      "tokens": 74
+     },
+     "7": {
+      "ttft_s": 1.003,
+      "sec": 2.78,
+      "tokens": 76
+     },
+     "0": {
+      "ttft_s": 2.433,
+      "sec": 3.9,
+      "tokens": 67
+     },
+     "2": {
+      "ttft_s": 2.432,
+      "sec": 3.9,
+      "tokens": 67
+     },
+     "5": {
+      "ttft_s": 2.776,
+      "sec": 3.96,
+      "tokens": 67
+     },
+     "6": {
+      "ttft_s": 3.044,
+      "sec": 4.0,
+      "tokens": 69
+     }
+    }
+   }
+  },
+  "qwen4_batch8_locked_monitor": {
+   "batch8-290W": {
+    "0": {
+     "temp_max": 62.66,
+     "temp_avg": 61.1,
+     "power_avg": 165.2,
+     "power_max": 211.12,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 72,
+     "junction_avg": 70.0
+    },
+    "1": {
+     "temp_max": 63.41,
+     "temp_avg": 60.8,
+     "power_avg": 162.1,
+     "power_max": 206.12,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 64,
+     "junction_avg": 63.0
+    }
+   },
+   "batch8-370W": {
+    "0": {
+     "temp_max": 62.56,
+     "temp_avg": 60.9,
+     "power_avg": 164.9,
+     "power_max": 211.75,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 72,
+     "junction_avg": 70.3
+    },
+    "1": {
+     "temp_max": 63.28,
+     "temp_avg": 60.8,
+     "power_avg": 161.6,
+     "power_max": 206.35,
+     "sm_avg": 1795,
+     "sm_max": 1800.0,
+     "mem_avg": 9501,
+     "junction_max": 64,
+     "junction_avg": 64.0
+    }
+   }
+  },
+  "cold_power_on_with_param": {
+   "verified": "2026-12-27 17:15",
+   "cmdline": "... gpu_unlock.targets=0000:01:00.0,0000:02:00.0",
+   "dmesg": "both cards stage=host ss0=0x88888888 ss1=0x8 ... unlocked",
+   "gemm_tflops_gpu0_gpu1_at_320W": [
+    114.48,
+    116.49
+   ],
+   "rerank_pairs_per_s_at_320W": 168.5
+  },
+  "note_correction": "Earlier single-request qwen4 runs suggested no change; the full locked vs unlocked sweeps show a small TTFT gain (0.271 -> 0.238 s at 290 W, about -12%) and a batch-8 throughput gain (+10.9% at 290 W, +9.7% at 370 W); decode rate and power draw stay the same."
+ },
+ "source": {
+  "smoke_file": "results-smoke.json, on-ai-gpu: /home/hermes/gpu-unlock-test/results.json",
+  "matrix_files": [
+   "matrix_B_qwen.json",
+   "matrix_B_rest.json",
+   "qwen_batch.json"
+  ],
+  "scripts": [
+   "bench_smoke.py",
+   "hidream_bench.py",
+   "matrix_run.py",
+   "qwen_batch.py"
+  ]
+ }
+}
