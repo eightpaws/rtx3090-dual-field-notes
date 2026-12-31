@@ -1,0 +1,258 @@
+{
+ "id": "3090D-13",
+ "model": {
+  "weights": "ultimaterex/Qwen4-35B-A3B-W4A16-AutoRound",
+  "path": "/var/lib/ollama/bench-qwen4-vllm",
+  "quant": "compressed-tensors, int4 W4A16, group 128, 16 shards, 40 GB on disk"
+ },
+ "engine": {
+  "name": "vllm",
+  "version": "0.35.0",
+  "venv": "/home/hermes/venv-vllm (harness default)",
+  "tensor_parallel_size": 2,
+  "port": 8320,
+  "served_model_name": "m",
+  "max_model_len": 32768,
+  "gpu_memory_utilization": 0.9,
+  "kv_offloading_size": 32,
+  "max_num_seqs": 16,
+  "max_num_batched_tokens": 4096,
+  "speculative_config": {
+   "method": "mtp",
+   "num_speculative_tokens": 2,
+   "index_share_for_mtp_iteration": true
+  },
+  "dtype": "bfloat16",
+  "kv_cache_dtype": "auto",
+  "quantization": "compressed-tensors",
+  "hf_overrides": {
+   "architectures": [
+    "Qwen4ExpForConditionalGeneration"
+   ],
+   "model_type": "qwen4_exp"
+  },
+  "lora": null,
+  "kv_cache_tokens": 390695,
+  "max_concurrency_at_32768": 11.92,
+  "available_kv_cache_gib": 8.81,
+  "engine_init_s": 200.65
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "620.85.02 read on the host on 2026-12-31 at publication; the run logs do not record the driver at run time"
+ },
+ "command": "bash /srv/media/model-sweep/2027-01/scripts/3090D-13.sh",
+ "script_text": "#!/usr/bin/env bash\nset -u\nS=/srv/media/model-sweep/2027-01\nmkdir -p $S/out/3090D-13\nsource /etc/club3090/fa2-runtime.env 2>/dev/null || true\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn NCCL_P2P_DISABLE=1 OMP_NUM_THREADS=1 VLLM_NO_USAGE_STATS=1 VLLM_USE_FLASHINFER_SAMPLER=0\nexport VLLM_CACHE_ROOT=/home/hermes/engine-cache/qwen4-vllm\nEXTRA=\"--trust-remote-code --chat-template /var/lib/ollama/bench-qwen4-vllm/chat_template.jinja --hf-overrides '{\\\"architectures\\\":[\\\"Qwen4ExpForConditionalGeneration\\\"],\\\"model_type\\\":\\\"qwen4_exp\\\"}' --kv-offloading-size 32 --max-num-seqs 16 --max-num-batched-tokens 4096 --speculative-config '{\\\"method\\\":\\\"mtp\\\",\\\"num_speculative_tokens\\\":2,\\\"index_share_for_mtp_iteration\\\":true}'\"\nexec python3 $S/harness_llm.py --label qwen4-tp2-vllm --engine vllm --model /var/lib/ollama/bench-qwen4-vllm --gpus 0,1 --port 8320 --slots 1,4,8 --ctx 32768 --extra \"$EXTRA\" --out $S/out/3090D-13\n",
+ "bench": {
+  "harness": "harness_llm.py",
+  "slots": [
+   1,
+   4,
+   8
+  ],
+  "reps_per_level": 2,
+  "requests_per_level": "2 x slots, issued back to back through a pool of `slots` workers",
+  "gen": 256,
+  "temperature": 0.7,
+  "prompt_chars": 32768,
+  "warmup": "one 16-token request"
+ },
+ "load_s": 340.8,
+ "vram_peak_mb": {
+  "0": 21539,
+  "1": 21539
+ },
+ "slots": {
+  "1": {
+   "slots": 1,
+   "requests": 2,
+   "wall_s": 3.02,
+   "agg_tok_s": 169.7,
+   "out_tokens": 512,
+   "ttft_p50_s": 0.087,
+   "ttft_p95_s": 0.087,
+   "per_req_tok_s": 169.7
+  },
+  "4": {
+   "slots": 4,
+   "requests": 8,
+   "wall_s": 7.42,
+   "agg_tok_s": 276.0,
+   "out_tokens": 2048,
+   "ttft_p50_s": 1.363,
+   "ttft_p95_s": 1.557,
+   "per_req_tok_s": 69.0
+  },
+  "8": {
+   "slots": 8,
+   "requests": 16,
+   "wall_s": 8.77,
+   "agg_tok_s": 466.8,
+   "out_tokens": 4096,
+   "ttft_p50_s": 0.455,
+   "ttft_p95_s": 1.544,
+   "per_req_tok_s": 58.4
+  }
+ },
+ "server_log_notes": "run.log holds 105 'FAIL start qwen4-tp2-vllm load_s 15.0' lines before the start that served; metrics.json records load_s 340.8. The reason for the failed attempts is not recorded in the logs.",
+ "runs": [
+  {
+   "ttft": 0.07597470283508301,
+   "sec": 1.5892815589904785,
+   "tokens": 256,
+   "text": "The user asks in Russian, requesting an explanation in two paragraphs about why apartments are dry in winter and how to choose a humidifier. They want a detailed answer. Let me write two substantial p"
+  },
+  {
+   "ttft": 0.08685421943664551,
+   "sec": 1.422593593597412,
+   "tokens": 256,
+   "text": "The user asks in Russian: explain in two paragraphs why it's dry in an apartment in winter and how to choose a humidifier. Answer in detail.\n\nI should write two paragraphs (as requested), detailed. In"
+  },
+  {
+   "ttft": 1.5574102401733398,
+   "sec": 5.097887992858887,
+   "tokens": 256,
+   "text": "The user asks in Russian: explain in two paragraphs why it's dry in the apartment in winter and how to choose a humidifier. Answer in detail. Two paragraphs.\n\nLet me write a detailed two-paragraph ans"
+  },
+  {
+   "ttft": 0.08268618583679199,
+   "sec": 4.929389953613281,
+   "tokens": 256,
+   "text": "The user asks (in Russian) to write a Python function for merging overlapping intervals with tests, answering in detail.\n\nI should provide a well-structured answer: problem statement, algorithm, imple"
+  },
+  {
+   "ttft": 1.555746078491211,
+   "sec": 5.337258338928223,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Describe the order of goods acceptance (приёмка товара) in an online flower shop: 6 steps. Answer in detail.\"\n\nI should produce a detailed 6-step process for receiving goods"
+  },
+  {
+   "ttft": 1.553748369216919,
+   "sec": 3.4423227310180664,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"What is KV-cache in a transformer?\" Answer in Russian, 150 words, detailed.\n\nLet me write a good explanation of KV-cache in ~150 words.\n\nKey points:\n- In attention mechanism"
+  },
+  {
+   "ttft": 1.3632779121398926,
+   "sec": 3.6296184062957764,
+   "tokens": 256,
+   "text": "The user asks in Russian: explain in two paragraphs why it's dry in apartments in winter and how to choose a humidifier. Answer in detail.\n\nLet me write a thorough, well-structured answer in two parag"
+  },
+  {
+   "ttft": 0.1148214340209961,
+   "sec": 2.2820396423339844,
+   "tokens": 256,
+   "text": "The user asks (in Russian) to write a Python function to merge overlapping intervals with tests, and to answer in detail. Let me produce a thorough answer: problem statement, algorithm, implementation"
+  },
+  {
+   "ttft": 0.11896371841430664,
+   "sec": 2.31931471824646,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Describe the procedure for accepting/receiving goods in an online flower shop: 6 steps. Answer in detail.\"\n\nThe tag [312496-4-1-2-1798674191063689960] seems to be some kind "
+  },
+  {
+   "ttft": 0.10389113426208496,
+   "sec": 2.023792028427124,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"What is KV-cache in a transformer? Answer in Russian, 150 words. Answer in detail.\" I should give ~150 words in Russian, detailed.\n\nLet me write a concise but detailed expla"
+  },
+  {
+   "ttft": 1.544325828552246,
+   "sec": 5.112267971038818,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Explain in two paragraphs why it's dry in an apartment in winter and how to choose a humidifier. Answer in detail.\" There's an ID prefix that seems like a tracking/metadata "
+  },
+  {
+   "ttft": 1.544459581375122,
+   "sec": 5.1133341789245605,
+   "tokens": 256,
+   "text": "The user asks (in Russian) for a Python function to merge overlapping intervals, with tests, and a detailed answer.\n\nLet me write a thorough answer in Russian:\n\n1. Problem statement / definition of in"
+  },
+  {
+   "ttft": 0.09022331237792969,
+   "sec": 5.673606872558594,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Describe the procedure for receiving goods in an online flower shop: 6 steps. Answer in detail.\"\n\nSo I should write a detailed answer describing the goods acceptance (приёмк"
+  },
+  {
+   "ttft": 1.5423667430877686,
+   "sec": 4.690556526184082,
+   "tokens": 256,
+   "text": "The user asks: \"What is KV-cache in a transformer? Answer in Russian, 150 words. Answer in detail.\" I should give a detailed but concise answer (~150 words) in Russian.\n\nLet me write about KV-cache: c"
+  },
+  {
+   "ttft": 1.5394086837768555,
+   "sec": 4.429804801940918,
+   "tokens": 256,
+   "text": "The user wants a title and subtitle for an article about winter bouquets. The prefix \"[312496-8-0-4-1798674198483113219]\" looks like some kind of ID or tracking tag — probably irrelevant noise. I shou"
+  },
+  {
+   "ttft": 1.5399432182312012,
+   "sec": 5.369520902633667,
+   "tokens": 256,
+   "text": "The user asks (in Russian) to analyze the error: `def f(a): return a[0] + a[-1]` with an empty list. Answer in detail.\n\nLet me produce a thorough explanation: IndexError: list index out of range. Expl"
+  },
+  {
+   "ttft": 1.538177728652954,
+   "sec": 4.404110908508301,
+   "tokens": 256,
+   "text": "The user is asking (in Russian) to compare SDXL and FLUX in terms of speed and quality for product photography (товарные фото). The message starts with a strange prefix \"[312496-8-0-6-1798674198483135"
+  },
+  {
+   "ttft": 1.5365841388702393,
+   "sec": 4.3783652782440186,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Составь чек-лист из 5 пунктов перед отправкой заказа курьером. Ответь подробно.\" — Compose a 5-point checklist before sending an order by courier. Answer in detail.\n\nThe pre"
+  },
+  {
+   "ttft": 0.11710309982299805,
+   "sec": 4.246261358261108,
+   "tokens": 256,
+   "text": "The user asks in Russian: explain in two paragraphs, why it's dry in the apartment in winter and how to choose a humidifier. Answer in detail.\n\nLet me write two substantial paragraphs.\n\nParagraph 1: p"
+  },
+  {
+   "ttft": 0.28205013275146484,
+   "sec": 4.032032251358032,
+   "tokens": 256,
+   "text": "The user asks (in Russian, with what appears to be a task ID prefix) to write a Python function for merging overlapping intervals with tests. Answer in detail.\n\nI should provide a thorough answer: pro"
+  },
+  {
+   "ttft": 0.4549140930175781,
+   "sec": 4.2180211544036865,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Опиши порядок приёмки товара в интернет-магазине цветов: 6 шагов. Ответь подробно.\" — Describe the procedure for receiving goods in an online flower shop: 6 steps. Answer in"
+  },
+  {
+   "ttft": 0.3927006721496582,
+   "sec": 4.023981809616089,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"What is KV-cache in a transformer?\" Answer in Russian, ~150 words, detailed.\n\nLet me write a clear explanation in Russian, about 150 words.\n\nKey points: KV-cache = кэш ключе"
+  },
+  {
+   "ttft": 0.22953128814697266,
+   "sec": 3.4551665782928467,
+   "tokens": 256,
+   "text": "The user wants a headline and subheadline for an article about winter bouquets. The message is in Russian. There's a weird prefix \"[312496-8-1-4-1798674198483200381]\" which looks like some kind of ID "
+  },
+  {
+   "ttft": 0.22829747200012207,
+   "sec": 3.657413959503174,
+   "tokens": 256,
+   "text": "The user asks to analyze the error: `def f(a): return a[0] + a[-1]` with an empty list. Answer in Russian, detailed.\n\nLet me explain: IndexError: list index out of range. Both a[0] and a[-1] fail. The"
+  },
+  {
+   "ttft": 0.21320557594299316,
+   "sec": 3.3272666931152344,
+   "tokens": 256,
+   "text": "The user asks in Russian: \"Compare SDXL and FLUX by speed and quality for product photos. Answer in detail.\"\n\nThere's a bracket ID at the start, likely some kind of request ID. I should just answer th"
+  },
+  {
+   "ttft": 0.20964622497558594,
+   "sec": 3.0429880619049072,
+   "tokens": 256,
+   "text": "The user is asking in Russian for a checklist of 5 items before sending an order by courier. The message has a weird prefix \"[312496-8-1-7-1798674198483233346]\" which looks like some kind of ID or tra"
+  }
+ ],
+ "source": "out/3090D-13/{metrics.json,raw.jsonl,run.log,server.log} and scripts/3090D-13.sh, copied from root@192.168.1.210 on 2026-12-31; slots = metrics.slots, runs = raw.jsonl 26 lines, verbatim"
+}
