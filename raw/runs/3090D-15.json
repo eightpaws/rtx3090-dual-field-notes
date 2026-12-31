@@ -1,0 +1,158 @@
+{
+ "id": "3090D-15",
+ "model": {
+  "weights": "ultimaterex/Qwen4-35B-A3B-W4A16-AutoRound",
+  "path": "/var/lib/ollama/bench-qwen4-vllm",
+  "quant": "compressed-tensors, int4 W4A16, group 128, 16 shards"
+ },
+ "engine": {
+  "name": "vllm",
+  "version": "0.36.0",
+  "venv": "/home/hermes/venv-vllm36",
+  "tensor_parallel_size": 2,
+  "port": 8303,
+  "served_model_name": "qwen4",
+  "max_model_len": 470000,
+  "gpu_memory_utilization": 0.93,
+  "kv_offloading_size": 32,
+  "max_num_seqs": 16,
+  "max_num_batched_tokens": 4096,
+  "speculative_config": {
+   "method": "mtp",
+   "num_speculative_tokens": 2,
+   "index_share_for_mtp_iteration": true
+  },
+  "dtype": "bfloat16",
+  "kv_cache_dtype": "nvfp4",
+  "quantization": "compressed-tensors",
+  "hf_overrides": {
+   "architectures": [
+    "Qwen4MoeForConditionalGeneration"
+   ],
+   "model_type": "qwen4_exp"
+  },
+  "tokenizer_mode": "qwen4",
+  "lora": {
+   "enabled": true,
+   "max_lora_rank": 1,
+   "modules": [
+    "ru-fix=/home/hermes/qwen4-ru-lora-peft"
+   ],
+   "log": "Loaded new LoRA adapter: name 'ru-fix'",
+   "request_lora": "bench_d14.py sends model qwen4, no lora name; the logs do not show which adapter each request used"
+  },
+  "kv_cache_tokens": 1765829,
+  "max_concurrency_at_470000": 3.76,
+  "available_kv_cache_gib": 9.43,
+  "engine_init_s": 71.94,
+  "weights_plus_nontorch_gib_per_card": 11.4,
+  "vllm_warning": "Using nvfp4 data type to store kv cache ... it may cause accuracy drop without a proper scaling factor"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "620.85.02 read on the host on 2026-12-31 at publication; the run logs do not record the driver at run time"
+ },
+ "command": "SWEEP_KV=nvfp4 bash /srv/media/model-sweep/2027-01/scripts/3090D-15.sh",
+ "script_text": "#!/usr/bin/env bash\nset -u\nS=/srv/media/model-sweep/2027-01\nO=$S/out/3090D-15\nmkdir -p $O\nsource /etc/club3090/fa2-runtime.env\nVENV=/home/hermes/venv-vllm36\nCUDATK=$VENV/lib/python3.12/site-packages/nvidia/cu13\nexport CUDA_HOME=\"$CUDATK\" CUDA_PATH=\"$CUDATK\" PATH=\"$CUDATK/bin:$PATH\" CPATH=\"$CUDATK/include:${CPATH:-}\"\nexport VLLM_USE_FLASHINFER_SAMPLER=0\nexport VLLM_CACHE_ROOT=/home/hermes/engine-cache/qwen4-vllm36-nvfp4kv\nexport TRITON_CACHE_DIR=$VLLM_CACHE_ROOT/triton\nmkdir -p \"$VLLM_CACHE_ROOT/torch_compile_cache\" \"$TRITON_CACHE_DIR\"\nexport VLLM_WORKER_MULTIPROC_METHOD=spawn NCCL_P2P_DISABLE=1 OMP_NUM_THREADS=1 VLLM_NO_USAGE_STATS=1\nexport VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=128\nM=/var/lib/ollama/bench-qwen4-vllm\n\"$VENV/bin/vllm\" serve \"$M\" \\\n  --served-model-name qwen4 \\\n  --trust-remote-code \\\n  --hf-overrides '{\"architectures\":[\"Qwen4MoeForConditionalGeneration\"],\"model_type\":\"qwen4_exp\"}' \\\n  --tensor-parallel-size 2 \\\n  --max-model-len 470000 \\\n  --gpu-memory-utilization 0.93 --kv-offloading-size 32 \\\n  --max-num-seqs 16 --max-num-batched-tokens 4096 \\\n  --limit-mm-per-prompt '{\"image\":1,\"video\":0}' \\\n  --engram-config.disk_offload false \\\n  --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true}' \\\n  --enable-auto-tool-choice --tool-call-parser qwen3_xml \\\n  --reasoning-parser qwen3 \\\n  --kv-cache-dtype ${SWEEP_KV:-nvfp4} \\\n  --port 8303 --host 127.0.0.1 \\\n  --enable-lora --max-lora-rank 1 \\\n  --lora-modules ru-fix=/home/hermes/qwen4-ru-lora-peft > $O/server.log 2>&1 &\nPID=$!\nok=0\nfor i in $(seq 1 150); do\n  sleep 4\n  if curl -s -m 3 http://127.0.0.1:8303/v1/models | grep -q qwen4; then ok=1; break; fi\n  kill -0 $PID 2>/dev/null || break\ndone\nif [ $ok -ne 1 ]; then echo \"FAIL start\"; tail -5 $O/server.log; kill $PID 2>/dev/null; exit 2; fi\necho \"served\"\nSWEEP_OUT=$O python3 $S/bench_d14.py > $O/run.log 2>&1\nrc=$?\nkill $PID 2>/dev/null\nsleep 3\nexit $rc\n",
+ "bench": {
+  "harness": "bench_d14.py (against an already running server, port 8303)",
+  "slots": [
+   1,
+   4,
+   8
+  ],
+  "reps_per_level": 2,
+  "requests_per_level": "slots requests, twice in a row",
+  "gen": 256,
+  "temperature": 0.0,
+  "reported": "best of two repetitions"
+ },
+ "runs": {
+  "1": {
+   "reps": [
+    {
+     "wall_s": 1.49,
+     "out_tokens": 256,
+     "agg_tok_s": 172.1,
+     "per_req_tok_s": 172.1,
+     "ttft_p50": 0.245,
+     "ttft_p95": 0.245
+    },
+    {
+     "wall_s": 1.38,
+     "out_tokens": 256,
+     "agg_tok_s": 185.0,
+     "per_req_tok_s": 185.0,
+     "ttft_p50": 0.077,
+     "ttft_p95": 0.077
+    }
+   ],
+   "best": {
+    "wall_s": 1.38,
+    "out_tokens": 256,
+    "agg_tok_s": 185.0,
+    "per_req_tok_s": 185.0,
+    "ttft_p50": 0.077,
+    "ttft_p95": 0.077
+   }
+  },
+  "4": {
+   "reps": [
+    {
+     "wall_s": 2.5,
+     "out_tokens": 1024,
+     "agg_tok_s": 410.3,
+     "per_req_tok_s": 102.6,
+     "ttft_p50": 0.415,
+     "ttft_p95": 0.416
+    },
+    {
+     "wall_s": 2.43,
+     "out_tokens": 1024,
+     "agg_tok_s": 421.9,
+     "per_req_tok_s": 105.5,
+     "ttft_p50": 0.353,
+     "ttft_p95": 0.354
+    }
+   ],
+   "best": {
+    "wall_s": 2.43,
+    "out_tokens": 1024,
+    "agg_tok_s": 421.9,
+    "per_req_tok_s": 105.5,
+    "ttft_p50": 0.353,
+    "ttft_p95": 0.354
+   }
+  },
+  "8": {
+   "reps": [
+    {
+     "wall_s": 3.53,
+     "out_tokens": 2048,
+     "agg_tok_s": 580.5,
+     "per_req_tok_s": 72.6,
+     "ttft_p50": 0.357,
+     "ttft_p95": 0.364
+    },
+    {
+     "wall_s": 3.27,
+     "out_tokens": 2048,
+     "agg_tok_s": 627.1,
+     "per_req_tok_s": 78.4,
+     "ttft_p50": 0.348,
+     "ttft_p95": 0.352
+    }
+   ],
+   "best": {
+    "wall_s": 3.27,
+    "out_tokens": 2048,
+    "agg_tok_s": 627.1,
+    "per_req_tok_s": 78.4,
+    "ttft_p50": 0.348,
+    "ttft_p95": 0.352
+   }
+  }
+ },
+ "source": "out/3090D-15/{d14_results.json,run.log,server.log} and scripts/3090D-15.sh + bench_d14.py, copied from root@192.168.1.210 on 2026-12-31; runs = d14_results.json slots verbatim"
+}

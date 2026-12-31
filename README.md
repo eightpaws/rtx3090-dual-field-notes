@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **12** - 3 positive, 7 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **15** - 3 positive, 10 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -33,8 +33,11 @@ Closed experiments: **12** - 3 positive, 7 mixed, 1 negative, 1 with no measurab
 | [3090D-08](results/3090D-08.md) | Agents-A1 on two 3090s: no MTP head, 147 tok/s, and thinking-on needs 8-11k tokens per answer | **Mixed.** Agents-A1 is a fast, compact Russian/agentic MoE on two 3090s only when thinking is off; with thinking on it is the slowest lane in this log (27 min for medium) and needs 8-11k tokens per long answer, and it has no speculative decoding to offset that. |
 | [3090D-09](results/3090D-09.md) | Studio lanes on the pair: Krea 2 20 s a frame, Wan2.2 165 s per 5 s clip, Kokoro 3.6x realtime | **Positive.** The studio lanes are usable on the pair for photo (20 s per frame) and short video (165 s per 5 s clip), and TTS is effectively free on CPU but has no Russian voice; the second big video lane (Sulphur-2) remains unmeasured. |
 | [3090D-10](results/3090D-10.md) | Muse Glimmer 1.5 30B on one 3090 (Strata): 49/90 tok/s, best Russian 9.00 and code 9.50, and a default thinking mode that empties short answers | **Mixed.** Muse Glimmer 1.5 30B is the best Russian-and-code quality measured on this pair so far (9.00 / 9.50) at a cost of 2-4x lower decode rate than the vLLM lanes (49/90 vs 112/202 tok/s), and its default reasoning level wastes the token budget on short answers; low-effort Russian quality and a second replica on GPU1 are the obvious next measurements. |
-| [3090D-11](results/3090D-11.md) | Muse Glimmer 1.5 30B on two 3090s with llama.cpp: 233-249 code / 70 prose tok/s, 8 x 262K slots, Q4_K_XL beats Q5_K_M and np8 clears the queue np4 builds | **Mixed.** Speed is hardware bound: UD-Q4_K_XL wins over UD-Q5_K_M (equal medium pack 144/150 at 576 vs 692 s, code 233 vs 183 tok/s, 1.4 GiB less VRAM); np8 removes the queue np4 builds at 8 streams (TTFT 4.49 vs 6.68 s code, 2.66 vs 15.6 s prose). |
-| [3090D-12](results/3090D-12.md) | gpu-unlock 2.0.0 on two passed-through RTX 3090s: BF16 GEMM 67 -> 105 TFLOP/s at 290 W and 124 at 370 W, warm HiDream frame 33.1 -> 24.1 s, quantized vLLM up to +11% | positive |
+| [3090D-11](results/3090D-11.md) | Muse Glimmer 1.5 30B on two 3090s with llama.cpp: 233-249 code / 70 prose tok/s, 8 x 262K slots, Q4_K_XL beats Q5_K_M and np8 clears the queue np4 builds | **Mixed.** For the pair, Q4_K_XL on llama.cpp with np8, a 1M pool (262144 per slot) and KV q4_1 + SWA f16 is the best measured Glimmer setup: speed is hardware bound (dense 30B, no NVLink, draft acceptance 42 - 62 %), the quality packs are high on text and weaker on multi-step agent tasks. Glimmer always thinks: callers must pass reasoning_effort low for short answers or they pay 4x tokens and get empty content when the budget is small. |
+| [3090D-12](results/3090D-12.md) | gpu-unlock 2.0.0 on two passed-through RTX 3090s: BF16 GEMM 67 -> 105 TFLOP/s at 290 W and 124 at 370 W, warm HiDream frame 33.1 -> 24.1 s, quantized vLLM up to +11% | **Positive.** Inside a KVM VFIO VM gpu-unlock 2.0.0 unlocks both RTX 3090s on a warm boot and on a cold power-on with the param; across 250-370 W it raises BF16 GEMM by 36-68% (67.2 -> 104.9 TFLOP/s at 290 W, 73.8 -> 124.2 at 370 W), the fp16 reranker by 35-54% and a warm HiDream-O1 frame from 33.1 s to 24.1 s at 290 W and 21.1 s at 330+ W, while quantized vLLM Qwen4 W4A16 stays at 103-107 tok/s decode with only TTFT (-12%) and batch-8 throughput (+10%) improving. |
+| [3090D-13](results/3090D-13.md) | Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.35.0: 169.7 / 276.0 / 466.8 agg tok/s at 1 / 4 / 8 slots, 340.8 s load | **Mixed.** vLLM 0.35.0 with MTP-2 is a working TP=2 baseline for Qwen4-35B-A3B on the pair (170 / 276 / 467 agg tok/s at 1 / 4 / 8 slots), but its 340.8 s load, 32k context ceiling and 390k-token KV pool make it the reference to beat rather than the configuration to deploy. |
+| [3090D-14](results/3090D-14.md) | Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0: 180.2 / 394.5 / 578.3 agg tok/s, TTFT 0.10 / 0.382 / 0.40 s, 470k context | **Mixed.** vLLM 0.36.0 serves Qwen4-35B-A3B on the pair at 180 / 395 / 578 agg tok/s and cuts median TTFT to 0.10 / 0.38 / 0.40 s, but the measured gain over 0.35.0 belongs to the 0.36.0 stack as configured here (470k context, 0.93 memory fraction, LoRA loaded, temperature 0.0), not to the version alone, and at a single slot it is inside the spread between two repetitions. |
+| [3090D-15](results/3090D-15.md) | Qwen4-35B-A3B TP=2 with NVFP4 KV cache on vLLM 0.36.0: 185.0 / 421.9 / 627.1 agg tok/s, 2.84x KV pool | **Mixed.** NVFP4 KV cache on vLLM 0.36.0 is worth it for the memory, not for the speed: it multiplies the KV pool by 2.84 (1.77M tokens at the same budget) while decode stays within run-to-run noise of BF16 KV (+3 to +8 %, own repetitions span 7 %) and TTFT is consistently lower; whether the quantized KV changes answer quality was not measured. |
 
 ## Method in one paragraph
 
@@ -53,7 +56,7 @@ Every card states the engine, the command and what the numbers cannot support, a
 ## Related
 
 - [rtx3090-field-notes](https://github.com/eightpaws/rtx3090-field-notes) - the same method on a single RTX 3090
-  24 GB (GGUF throughput, SDXL, host-device bandwidth, OCR, product descriptions), 48 closed experiments.
+  24 GB (GGUF throughput, SDXL, host-device bandwidth, OCR, product descriptions), 50 closed experiments.
 - [v100-field-notes](https://github.com/eightpaws/v100-field-notes) - the same method on a Tesla V100 16 GB.
 - [rtx4060-field-notes](https://github.com/eightpaws/rtx4060-field-notes) - the same method on an RTX 4060 Ti 16 GB
   running a shop RAG assistant.

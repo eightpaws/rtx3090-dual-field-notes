@@ -70,5 +70,23 @@
   "title": "gpu-unlock 2.0.0 on two passed-through RTX 3090s: BF16 GEMM 67 -> 105 TFLOP/s at 290 W and 124 at 370 W, warm HiDream frame 33.1 -> 24.1 s, quantized vLLM up to +11%",
   "result_type": "positive",
   "verdict": "Inside a KVM VFIO VM gpu-unlock 2.0.0 unlocks both RTX 3090s on a warm boot and on a cold power-on with the param; across 250-370 W it raises BF16 GEMM by 36-68% (67.2 -> 104.9 TFLOP/s at 290 W, 73.8 -> 124.2 at 370 W), the fp16 reranker by 35-54% and a warm HiDream-O1 frame from 33.1 s to 24.1 s at 290 W and 21.1 s at 330+ W, while quantized vLLM Qwen4 W4A16 stays at 103-107 tok/s decode with only TTFT (-12%) and batch-8 throughput (+10%) improving."
+ },
+ {
+  "id": "3090D-13",
+  "title": "Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.35.0: 169.7 / 276.0 / 466.8 agg tok/s at 1 / 4 / 8 slots, 340.8 s load",
+  "result_type": "mixed",
+  "verdict": "vLLM 0.35.0 with MTP-2 is a working TP=2 baseline for Qwen4-35B-A3B on the pair (170 / 276 / 467 agg tok/s at 1 / 4 / 8 slots), but its 340.8 s load, 32k context ceiling and 390k-token KV pool make it the reference to beat rather than the configuration to deploy."
+ },
+ {
+  "id": "3090D-14",
+  "title": "Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0: 180.2 / 394.5 / 578.3 agg tok/s, TTFT 0.10 / 0.382 / 0.40 s, 470k context",
+  "result_type": "mixed",
+  "verdict": "vLLM 0.36.0 serves Qwen4-35B-A3B on the pair at 180 / 395 / 578 agg tok/s and cuts median TTFT to 0.10 / 0.38 / 0.40 s, but the measured gain over 0.35.0 belongs to the 0.36.0 stack as configured here (470k context, 0.93 memory fraction, LoRA loaded, temperature 0.0), not to the version alone, and at a single slot it is inside the spread between two repetitions."
+ },
+ {
+  "id": "3090D-15",
+  "title": "Qwen4-35B-A3B TP=2 with NVFP4 KV cache on vLLM 0.36.0: 185.0 / 421.9 / 627.1 agg tok/s, 2.84x KV pool",
+  "result_type": "mixed",
+  "verdict": "NVFP4 KV cache on vLLM 0.36.0 is worth it for the memory, not for the speed: it multiplies the KV pool by 2.84 (1.77M tokens at the same budget) while decode stays within run-to-run noise of BF16 KV (+3 to +8 %, own repetitions span 7 %) and TTFT is consistently lower; whether the quantized KV changes answer quality was not measured."
  }
 ]
