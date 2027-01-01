@@ -50,3 +50,9 @@ The ru-fix adapter changes only `lm_head.weight`; the base A-KF recipe works wit
 4. Evaluate before/after: language rubric judge, 8-pack medium (off/on), rag20, code auto tests, foreign-token count. Accept only if language scores rise and code/8-pack do not drop.
 5. Merge: `python apply_lmhead_lora.py <model dir> <adapter dir>`; rerun verify-full and the judge.
 6. Keep it optional: base A-KF remains clean and works without the adapter.
+
+## Verification
+- `scripts/verify-full.sh`: all checks pass, vision 4/4.
+- `scripts/soak-test.sh --continuous` (5x5 turns): PASS - VRAM growth 0 MiB, errors 0, silent-empty 0/25, TPS retention 100%, p50 decode 415 tok/s.
+- Extended quality suite 3090D-30 (20 realistic tasks, EN/RU prose + modern code, thinking off/on): modern code 8/8 pass (judge 4.8-4.9), Russian prose 6/6 with thinking on, English prose 4-5/6; naturalness 4.8-5.0, misses are exact word counts; thinking-on needs max_tokens >=2500 prose / 4500 code.
+- During serving the engine reads nothing from disk (read_bytes delta 0 over 40 requests); all 10,496 routed experts and the KV cache are in VRAM, host RAM holds only pinned n-gram (20.8 GB), verify-head rows (0.51 GB), prefixes and the idle archive.
