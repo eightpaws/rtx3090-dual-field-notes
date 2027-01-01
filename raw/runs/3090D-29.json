@@ -15,8 +15,8 @@
   "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, 96 GB RAM, Ubuntu 24.04",
   "driver": "620.85.02-p2p (aikitoria open-gpu-kernel-modules 620.85.02-p2p branch) + 32 GB BAR resize; gpu-unlock 2.0.0 (BF16 112 TFLOP/s at 320 W)",
   "power": "power limit 320 W default (gpu-power-limit.timer), clock ceiling 1800 MHz; sweep at 370/270/320 W with the timer stopped; limit checked at every stage and restored to 320 W",
-  "storage": "local SSD (/var/lib/ollama/weights/qwen4-final, ssd-pool virtual disk): cold start 64 s (manual) / 66 s (systemd); same checkpoint from the ZFS raidz2 HDD NFS pool took 275-300 s",
-  "service": "qwen4-qe.service enabled, 127.0.0.1:8103 (served name qwen4); qwen4-vllm.service disabled; qwen4-shim.service now After=qwen4-qe.service",
+  "storage": "local NVMe ZFS mirror ssd-pool (2x SAMSUNG MZVL21T0HCLR): cold start 64-75 s from cold cache (weights 13-18 s at 1.3-1.7 GB/s, state+expert groups 36-40 s engine-bound; FLASH_LOAD_THREADS 8 vs 24 same 71 s), warm restart 21-25 s with FLASH_WEIGHTS_COLD=0 + FLASH_KV_ARCHIVE_GB=24; HDD NFS pool took 280-300 s",
+  "service": "qwen4-qe.service enabled, 127.0.0.1:8103 (served name qwen4); qwen4-vllm.service disabled; qwen4-shim.service now After=qwen4-qe.service; final env adds FLASH_WEIGHTS_COLD=0, FLASH_KV_ARCHIVE_GB=24",
   "kv": "KV 4-bit, 1,048,576 per conversation, 16 seats, 16 slots; pool 2,322,432 tokens (8.17 GB per card) with rag-stand.service holding 1.35 GB on GPU0, 2,709,504 tokens (9.54-9.59 GB per card) when the card is free; 1.55-1.6 GiB free per card idle in the free-card boot"
  },
  "quality": {
@@ -84,8 +84,8 @@
  "speed_by_power": {
   "370": {
    "limit_verified_at_each_stage": true,
-   "nar_decode_club_bench": 377.12,
-   "code_decode_club_bench": 610.68,
+   "nar_decode_club_bench": 378.1,
+   "code_decode_club_bench": 627.3,
    "slots_median": {
     "1": 236.1,
     "2": 364.1,
@@ -109,12 +109,12 @@
    },
    "ttft_8k_32k_64k": [
     0.77,
-    2.87,
-    5.79
+    2.97,
+    5.88
    ],
    "prefill_10k_90k": [
-    11046.21,
-    11452.14
+    10834.7,
+    11422.6
    ],
    "draw_avg_max_W": [
     254.5,
@@ -122,12 +122,14 @@
    ],
    "vram_max_mib": 22823,
    "temp_max_c": 71,
-   "code_bench_passes": "1 pass only"
+   "code_bench_passes": "1 pass only",
+   "nar_decode_club_bench_sd": 6.3,
+   "code_decode_club_bench_sd": 23.1
   },
   "270": {
    "limit_verified_at_each_stage": true,
-   "nar_decode_club_bench": 383.19,
-   "code_decode_club_bench": 605.58,
+   "nar_decode_club_bench": 386.9,
+   "code_decode_club_bench": 676.1,
    "slots_median": {
     "1": 220.2,
     "2": 394.7,
@@ -151,12 +153,12 @@
    },
    "ttft_8k_32k_64k": [
     0.8,
-    2.99,
-    6.05
+    3.08,
+    6.14
    ],
    "prefill_10k_90k": [
-    10570.85,
-    10926.73
+    10642.1,
+    10947.6
    ],
    "draw_avg_max_W": [
     250.6,
@@ -164,12 +166,14 @@
    ],
    "vram_max_mib": 22823,
    "temp_max_c": 72,
-   "code_bench_passes": "1 pass only"
+   "code_bench_passes": "1 pass only",
+   "nar_decode_club_bench_sd": 2.2,
+   "code_decode_club_bench_sd": 30.4
   },
   "320": {
    "limit_verified_at_each_stage": true,
-   "nar_decode_club_bench": 382.0,
-   "code_decode_club_bench": 666.18,
+   "nar_decode_club_bench": 394.5,
+   "code_decode_club_bench": 677.4,
    "slots_median": {
     "1": 219.2,
     "2": 402.9,
@@ -192,13 +196,13 @@
     "16": 11.1
    },
    "ttft_8k_32k_64k": [
-    0.82,
-    2.89,
-    5.88
+    0.78,
+    3.01,
+    5.96
    ],
    "prefill_10k_90k": [
-    10877.64,
-    11316.46
+    10870.0,
+    11281.6
    ],
    "draw_avg_max_W": [
     254.0,
@@ -207,14 +211,9 @@
    "vram_max_mib": 22823,
    "temp_max_c": 72,
    "code_decode_rerun": 636.93,
-   "code_decode_club_bench_passes": [
-    732.79,
-    636.93,
-    624.51,
-    652.86,
-    683.82
-   ],
-   "code_decode_note": "5 passes at 320 W; the 732.8 first pass is top-tail draft-acceptance noise (temp 0.6, acceptance 3.7-7.1), not a 320 W effect"
+   "code_decode_note": "mean of 3 passes (5 runs each) at 320 W; earlier 5 code-only passes at 320 W gave 666 mean (624-733); all within draft-acceptance noise",
+   "nar_decode_club_bench_sd": 9.9,
+   "code_decode_club_bench_sd": 52.2
   }
  },
  "efficiency": {
@@ -254,7 +253,8 @@
   "FLASH_COMM=ce: slots 8/16 679/930 vs 792/1144 on p2p",
   "kv-bits 8: pool 1.57M vs 2.71M, quality within noise",
   "PL 370 W: decode unchanged (avg draw ~250 W), prefill +1.5 %; PL 270 W: prefill -3.4 %, slots16 -5 %; keep 320 W",
-  "sampling presence_penalty 1.5 in thinking default: no measurable pack8 change (noise)"
+  "sampling presence_penalty 1.5 in thinking default: no measurable pack8 change (noise)",
+  "FLASH_LOAD_THREADS=24: cold start 71 s vs 64-75 s on default 8 (phase is engine-bound, not disk)"
  ],
  "sources": [
   "/var/lib/ollama/weights/qwen4-final/bench/summary.md",
@@ -264,5 +264,170 @@
   "/var/lib/ollama/weights/qwen4-final/bench/ttft_<W>/",
   "D:/work/dnevnik/ai-team/s11-025-qe-kf-rufix.md"
  ],
- "efficiency_note": "agg16 best-of-5 divided by whole-run average draw (W); tokens per Wh = value x 3600"
+ "efficiency_note": "agg16 best-of-5 divided by whole-run average draw (W); tokens per Wh = value x 3600",
+ "recipe_package": "recipes/qwen4-kf-ru-1m-tp/",
+ "speed_by_power_3pass": {
+  "370": {
+   "nar_mean_sd": [
+    378.1,
+    6.3
+   ],
+   "nar_pass_means": [
+    370.88,
+    381.44,
+    382.01
+   ],
+   "code_mean_sd": [
+    627.3,
+    23.1
+   ],
+   "code_pass_means": [
+    605.41,
+    651.35,
+    625.05
+   ],
+   "prefill_10k_mean_sd": [
+    10834.7,
+    473.5
+   ],
+   "prefill_90k_mean_sd": [
+    11422.6,
+    18.1
+   ],
+   "ttft_8k_32k_64k_mean": [
+    0.77,
+    2.97,
+    5.88
+   ],
+   "ttft_n": 4,
+   "slots_median": {
+    "1": 236.1,
+    "2": 364.1,
+    "4": 539.5,
+    "8": 819.9,
+    "16": 1148.8
+   },
+   "slots_best": {
+    "1": 240.2,
+    "2": 382.7,
+    "4": 555.9,
+    "8": 834.1,
+    "16": 1184.5
+   },
+   "draw_avg_max_W": [
+    254.5,
+    303.1
+   ]
+  },
+  "270": {
+   "nar_mean_sd": [
+    386.9,
+    2.2
+   ],
+   "nar_pass_means": [
+    386.39,
+    389.25,
+    384.99
+   ],
+   "code_mean_sd": [
+    676.1,
+    30.4
+   ],
+   "code_pass_means": [
+    643.07,
+    703.02,
+    682.27
+   ],
+   "prefill_10k_mean_sd": [
+    10642.1,
+    63.4
+   ],
+   "prefill_90k_mean_sd": [
+    10947.6,
+    11.1
+   ],
+   "ttft_8k_32k_64k_mean": [
+    0.8,
+    3.08,
+    6.14
+   ],
+   "ttft_n": 4,
+   "slots_median": {
+    "1": 220.2,
+    "2": 394.7,
+    "4": 550.8,
+    "8": 837.6,
+    "16": 1125.6
+   },
+   "slots_best": {
+    "1": 241.5,
+    "2": 418.1,
+    "4": 601.6,
+    "8": 855.0,
+    "16": 1139.7
+   },
+   "draw_avg_max_W": [
+    250.6,
+    270.0
+   ]
+  },
+  "320": {
+   "nar_mean_sd": [
+    394.5,
+    9.9
+   ],
+   "nar_pass_means": [
+    385.51,
+    392.85,
+    405.12
+   ],
+   "code_mean_sd": [
+    677.4,
+    52.2
+   ],
+   "code_pass_means": [
+    657.26,
+    736.68,
+    638.18
+   ],
+   "prefill_10k_mean_sd": [
+    10870.0,
+    101.4
+   ],
+   "prefill_90k_mean_sd": [
+    11281.6,
+    16.3
+   ],
+   "ttft_8k_32k_64k_mean": [
+    0.78,
+    3.01,
+    5.96
+   ],
+   "ttft_n": 4,
+   "slots_median": {
+    "1": 219.2,
+    "2": 402.9,
+    "4": 534.8,
+    "8": 783.0,
+    "16": 1083.9
+   },
+   "slots_best": {
+    "1": 301.8,
+    "2": 442.8,
+    "4": 578.4,
+    "8": 838.2,
+    "16": 1186.2
+   },
+   "draw_avg_max_W": [
+    254.0,
+    305.4
+   ]
+  }
+ },
+ "load": {
+  "cold_s": "64-75",
+  "warm_restart_s": "21-25",
+  "warm_settings": "FLASH_WEIGHTS_COLD=0, FLASH_KV_ARCHIVE_GB=24",
+  "disk": "NVMe ZFS mirror ssd-pool (2x Samsung MZVL21T0HCLR)"
+ }
 }
