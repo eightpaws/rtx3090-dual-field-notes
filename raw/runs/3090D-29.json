@@ -1,0 +1,258 @@
+{
+ "id": "3090D-29",
+ "recipe": "qwen4-kf-ru-1m-tp",
+ "components": {
+  "model": "Qwen/Qwen4-35B-A3B (Apache-2.0)",
+  "checkpoint": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF) + ru-fix PEFT LoRA r=1 alpha=1 target_modules=[lm_head] merged into lm_head.weight BF16 (delta = B@A fp32, one bf16 rounding); final dir /var/lib/ollama/weights/qwen4-final/model",
+  "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2 at /var/lib/ollama/weights/qwen4-final/dflash2",
+  "engine": "QEngine 2.7.3 native (no Docker), commit f5d940a",
+  "flags": "--split tp --kv-bits 4 --max-ctx 1048576 --links p2p --vision 1 --cards 0,1 --drafts <dflash2> --served-name qwen4 --port 8103",
+  "env": "FLASH_MAX_SEQS=16 FLASH_COMM=p2p QE_COMM=p2p QE_DECODE_COMM=p2p QE_RUNSH_DEVICES=qe QE_SAMPLING_THINKING=presence_penalty=1.5 QE_THINKING_BUDGET=low:8192,high:16384,xhigh:32768"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), sm_86, no NVLink",
+  "pcie": "PCIe 3.0 x16 each; P2P SM store 13.1 GB/s; copy engine 13.1 GB/s (co-run tax store 26.1x vs copy engine 1.01x); FLASH_COMM=p2p measured faster than ce at slots (8/16: 792/1144 vs 679/930)",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, 96 GB RAM, Ubuntu 24.04",
+  "driver": "620.85.02-p2p (aikitoria open-gpu-kernel-modules 620.85.02-p2p branch) + 32 GB BAR resize; gpu-unlock 2.0.0 (BF16 112 TFLOP/s at 320 W)",
+  "power": "power limit 320 W default (gpu-power-limit.timer), clock ceiling 1800 MHz; sweep at 370/270/320 W with the timer stopped; limit checked at every stage and restored to 320 W",
+  "storage": "local SSD (/var/lib/ollama/weights/qwen4-final, ssd-pool virtual disk): cold start 64 s (manual) / 66 s (systemd); same checkpoint from the ZFS raidz2 HDD NFS pool took 275-300 s",
+  "service": "qwen4-qe.service enabled, 127.0.0.1:8103 (served name qwen4); qwen4-vllm.service disabled; qwen4-shim.service now After=qwen4-qe.service",
+  "kv": "KV 4-bit, pool 2,709,504 tokens, 1,048,576 per conversation, 16 seats, KV in VRAM 9.54-9.59 GB per card, 1.55-1.6 GiB free per card idle"
+ },
+ "quality": {
+  "pack8_medium_off": {
+   "runs": [
+    140,
+    138,
+    136,
+    134,
+    132,
+    134
+   ],
+   "median": 135,
+   "range": [
+    132,
+    140
+   ],
+   "club_autoround_dual": 111,
+   "vllm_rufix": 118
+  },
+  "pack8_medium_on": {
+   "runs": [
+    138,
+    132,
+    136,
+    128,
+    128,
+    126
+   ],
+   "median": 130,
+   "range": [
+    126,
+    138
+   ],
+   "club_autoround_dual": "127-135",
+   "vllm_rufix": 136
+  },
+  "judge_ru_suite": {
+   "KV4_runs": [
+    4.94,
+    4.83
+   ],
+   "KV4_mean": 4.885,
+   "KV8_one_run": 4.72,
+   "vllm_rufix": 4.88,
+   "facts": "4.67-5.00",
+   "coherence": "4.83-5.00",
+   "russian": "4.75-5.00",
+   "code": "5.00 (all code tasks)"
+  },
+  "rag20": "20/20, fact ratio 1.000",
+  "ru_suite_autotests": "code1/2/3 PASS/PASS/PASS",
+  "verify_full": "all checks pass, vision 4/4 (club scripts/verify-full.sh)",
+  "needle_1m": {
+   "prompt_tokens": 1007357,
+   "found": true,
+   "ttft_s": 136.5
+  },
+  "warm_prefix_32k": {
+   "cold_s": 2.83,
+   "warm_s": 0.05,
+   "prompt_tokens": 31810
+  }
+ },
+ "speed_by_power": {
+  "370": {
+   "limit_verified_at_each_stage": true,
+   "nar_decode_club_bench": 377.12,
+   "code_decode_club_bench": 610.68,
+   "slots_median": {
+    "1": 236.1,
+    "2": 364.1,
+    "4": 539.5,
+    "8": 819.9,
+    "16": 1148.8
+   },
+   "slots_best": {
+    "1": 240.2,
+    "2": 382.7,
+    "4": 555.9,
+    "8": 834.1,
+    "16": 1184.5
+   },
+   "slots_spread_pct": {
+    "1": 21.2,
+    "2": 6.7,
+    "4": 5.3,
+    "8": 7.0,
+    "16": 7.0
+   },
+   "ttft_8k_32k_64k": [
+    0.77,
+    2.87,
+    5.79
+   ],
+   "prefill_10k_90k": [
+    11046.21,
+    11452.14
+   ],
+   "draw_avg_max_W": [
+    254.5,
+    303.1
+   ],
+   "vram_max_mib": 22823,
+   "temp_max_c": 71
+  },
+  "270": {
+   "limit_verified_at_each_stage": true,
+   "nar_decode_club_bench": 383.19,
+   "code_decode_club_bench": 605.58,
+   "slots_median": {
+    "1": 220.2,
+    "2": 394.7,
+    "4": 550.8,
+    "8": 837.6,
+    "16": 1125.6
+   },
+   "slots_best": {
+    "1": 241.5,
+    "2": 418.1,
+    "4": 601.6,
+    "8": 855.0,
+    "16": 1139.7
+   },
+   "slots_spread_pct": {
+    "1": 22.0,
+    "2": 9.7,
+    "4": 16.6,
+    "8": 8.6,
+    "16": 2.7
+   },
+   "ttft_8k_32k_64k": [
+    0.8,
+    2.99,
+    6.05
+   ],
+   "prefill_10k_90k": [
+    10570.85,
+    10926.73
+   ],
+   "draw_avg_max_W": [
+    250.6,
+    270.0
+   ],
+   "vram_max_mib": 22823,
+   "temp_max_c": 72
+  },
+  "320": {
+   "limit_verified_at_each_stage": true,
+   "nar_decode_club_bench": 382.0,
+   "code_decode_club_bench": 732.79,
+   "slots_median": {
+    "1": 219.2,
+    "2": 402.9,
+    "4": 534.8,
+    "8": 783.0,
+    "16": 1083.9
+   },
+   "slots_best": {
+    "1": 301.8,
+    "2": 442.8,
+    "4": 578.4,
+    "8": 838.2,
+    "16": 1186.2
+   },
+   "slots_spread_pct": {
+    "1": 50.5,
+    "2": 19.3,
+    "4": 10.1,
+    "8": 8.4,
+    "16": 11.1
+   },
+   "ttft_8k_32k_64k": [
+    0.82,
+    2.89,
+    5.88
+   ],
+   "prefill_10k_90k": [
+    10877.64,
+    11316.46
+   ],
+   "draw_avg_max_W": [
+    254.0,
+    305.4
+   ],
+   "vram_max_mib": 22823,
+   "temp_max_c": 72,
+   "code_decode_rerun": 636.93
+  }
+ },
+ "efficiency": {
+  "370": 4.65,
+  "270": 4.55,
+  "320": 4.67
+ },
+ "club_reference_published": {
+  "recipe": "club-3090 qengine/qwen4-35b-a3b-dual-autoround (QEngine, AutoRound W4A16, 390 W, reference rig with NVLink bridge)",
+  "nar_code": [
+   418.85,
+   611.94
+  ],
+  "prefill_10k_90k": [
+   16097,
+   16956
+  ],
+  "pack8_off": 111,
+  "pack8_on": "127-135",
+  "verify_full": "all pass, vision 4/4"
+ },
+ "deltas_vs_club_at_320W": {
+  "nar_pct": -8.8,
+  "code_pct": "+4.1 (rerun 636.9) / +19.8 (first pass 732.8)",
+  "prefill_10k_pct": -32.4,
+  "prefill_90k_pct": -33.3,
+  "pack8_off_points": "+21..+29 (median 135 vs 111)",
+  "note": "club reference has NVLink and 390 W; D3 (their prefill path) measured slower than TP here on PCIe 3.0: prefill 7.2k vs 11.3k tok/s and TTFT-8k 2.01 s vs 0.80 s"
+ },
+ "rejected_knobs": [
+  "--split auto (D3): TTFT 8k 2.01 s vs 0.80 s; prefill 90k 7.2k vs 11.3k tok/s; drives 7.5 GB peer staging per pass at 13.1 GB/s",
+  "FLASH_EC_MARGIN_MB=64 FLASH_GRAPH_MB=64: +86k KV pool, -7 % nar, -17 % code (less CUDA graph memory)",
+  "FLASH_MAX_SEQS=32 + FLASH_BATCH_ROWS=32: better only at 20-32 streams (1216/1346/1450 vs 1050/1110/1300), equal at 1-16, VRAM free drops to 225 MiB in mixed load; 16 seats chosen (target up to 16)",
+  "FLASH_DFLASH_ADAPT=0: nar 367.5 / code 546.2 vs 380 / 628",
+  "FLASH_DFLASH_COSTS x1.5: no change (374.7 / 611.6)",
+  "--prefill-chunk 4096/6144/8192: no change in TP",
+  "FLASH_COMM=ce: slots 8/16 679/930 vs 792/1144 on p2p",
+  "kv-bits 8: pool 1.57M vs 2.71M, quality within noise",
+  "PL 370 W: decode unchanged (avg draw ~250 W), prefill +1.5 %; PL 270 W: prefill -3.4 %, slots16 -5 %; keep 320 W",
+  "sampling presence_penalty 1.5 in thinking default: no measurable pack8 change (noise)"
+ ],
+ "sources": [
+  "/var/lib/ollama/weights/qwen4-final/bench/summary.md",
+  "/var/lib/ollama/weights/qwen4-final/bench/run.log",
+  "/var/lib/ollama/weights/qwen4-final/bench/club_<W>.log",
+  "/var/lib/ollama/weights/qwen4-final/bench/bench_<W>w.json",
+  "/var/lib/ollama/weights/qwen4-final/bench/ttft_<W>/",
+  "D:/work/dnevnik/ai-team/s11-025-qe-kf-rufix.md"
+ ],
+ "efficiency_note": "agg16 best-of-5 divided by whole-run average draw (W); tokens per Wh = value x 3600"
+}

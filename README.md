@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **28** - 3 positive, 21 mixed, 3 negative, 1 with no measurable verdict.
+Closed experiments: **29** - 3 positive, 22 mixed, 3 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -51,6 +51,7 @@ Closed experiments: **28** - 3 positive, 21 mixed, 3 negative, 1 with no measura
 | [3090D-26](results/3090D-26.md) | Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0 (SM86): Humming MoE/linear kernels against Marlin in ABBA give B/A 0.95-1.01 on decode, equal TTFT, KLD mean 0.063-0.065 with 96.6 % top-1 agreement | **Negative.** Humming does not help on two 3090s at SM86: it matches Marlin within 0.95-1.01x on decode, is equal on TTFT and 8-slot aggregate, and keeps the distribution within KLD 0.063; the 1.1-3.4x Humming gains quoted for WNA16 come from H100 and do not transfer. |
 | [3090D-27](results/3090D-27.md) | Qwen4-35B-A3B on two 3090s: the only quant that starts at a 500k context in vLLM 0.36.0 is W4A16, 176.5/402.7/567.5/839.9 agg tok/s, TTFT 1.71/6.78/13.67 s, KV NVFP4 1,775,862 tokens, rag20 20/20 | **Mixed.** For a 500k context on two RTX 3090s in vLLM 0.36.0 the answer is the current W4A16 checkpoint: it is the only local quant that loads, it serves 500k with 3.55 concurrent full-context requests, 176.5/402.7/567.5/839.9 agg tok/s, TTFT 1.71/6.78/13.67 s and rag20 20/20, at a 3-10 % speed cost against the 470k and 98k baselines; EXL3 and all local GGUF builds do not load in this engine. |
 | [3090D-28](results/3090D-28.md) | llama.cpp v1.3.0 dual-3090 club recipe for Qwen4-35B-A3B UD-Q4_K_M: lazy table off is 5x, MTP off is +66 %, best 16 slots 106.5/247.1/317.8/383.7 or 103.4/238.8/308.2/375.6 with 16 x 64k, vision 4/12 | **Mixed.** On two 3090s the club llama.cpp recipe works only after two changes - `--lazy-mode off` (5x) and SPEC_N=0 (+66 % at 16 slots) - and even then it delivers 106.5 / 247.1 / 317.8 / 383.7 agg tok/s (q8_0, 16k per slot) or 103.4 / 238.8 / 308.2 / 375.6 with 16 x 64k on q4_0 KV, i.e. 45-58 % of the vLLM 0.36 numbers; it stays a reserve path for RAG, the disk cache and vision, not the main 16-slot server. |
+| [3090D-29](results/3090D-29.md) | Qwen4-35B-A3B KF-RU-1M-TP: QEngine 2.7.3 recipe for two 3090s without NVLink - 8-pack 132-140, judge 4.89, 1M context, 382/637 nar/code, TTFT 0.82/2.89/5.88 s, 64 s cold start; better quality than the club recipe, nar and prefill bounded by PCIe 3.0 | **Mixed.** On two 3090s without NVLink this is the recipe to keep: `qwen4-kf-ru-1m-tp` beats the club Qwen4 recipe on quality (8-pack off +24 points, judge at the vLLM level, 1M context where the club slug defaults to 262k), matches or beats it on code speed, and is reproducible from public A-KF + a 0.5 MB lm_head LoRA (ru-fix optional). Narrative and prefill trail the club figures because their reference rig has an NVLink bridge and 390 W while this pair is PCIe 3.0 x16 (P2P 13.1 GB/s): D3, their long-prompt path, was measured here at 7.2k tok/s prefill against 11.3k for TP, hence `--split tp`. Power: keep 320 W; neither 370 W nor 270 W changes decoded speed materially. |
 
 ## Method in one paragraph
 
