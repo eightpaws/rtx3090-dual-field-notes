@@ -17,7 +17,8 @@
   "power": "power limit 320 W default (gpu-power-limit.timer), clock ceiling 1800 MHz; sweep at 370/270/320 W with the timer stopped; limit checked at every stage and restored to 320 W",
   "storage": "local NVMe ZFS mirror ssd-pool (2x SAMSUNG MZVL21T0HCLR): cold start 64-75 s from cold cache (weights 13-18 s at 1.3-1.7 GB/s, state+expert groups 36-40 s engine-bound; FLASH_LOAD_THREADS 8 vs 24 same 71 s), warm restart 21-25 s with FLASH_WEIGHTS_COLD=0 + FLASH_KV_ARCHIVE_GB=24; HDD NFS pool took 280-300 s",
   "service": "qwen4-qe.service enabled, 127.0.0.1:8103 (served name qwen4); qwen4-vllm.service disabled; qwen4-shim.service now After=qwen4-qe.service; final env adds FLASH_WEIGHTS_COLD=0, FLASH_KV_ARCHIVE_GB=24",
-  "kv": "KV 4-bit, 1,048,576 per conversation, 16 seats, 16 slots; pool 2,322,432 tokens (8.17 GB per card) with rag-stand.service holding 1.35 GB on GPU0, 2,709,504 tokens (9.54-9.59 GB per card) when the card is free; 1.55-1.6 GiB free per card idle in the free-card boot"
+  "kv": "KV 4-bit, 1,048,576 per conversation, 16 seats, 16 slots; pool 2,322,432 tokens (8.17 GB per card) with rag-stand.service holding 1.35 GB on GPU0, 2,709,504 tokens (9.54-9.59 GB per card) when the card is free; 1.55-1.6 GiB free per card idle in the free-card boot",
+  "gpu_unlock": "gpu-unlock 2.0.0 active in all runs (BF16 112 TFLOP/s at 320 W); effects on this pair from 3090D-12: BF16 GEMM 67->106 TFLOP/s at 290 W, Qwen4 W4A16 vLLM TTFT-8k 0.271->0.238 s (-12 %), single decode 104.2->105.7 (+1 %), batch-8 +10.9 %; no locked A/B of QEngine 2.7.3 itself"
  },
  "quality": {
   "pack8_medium_off": {
@@ -499,5 +500,6 @@
   "acceptance_tokens_per_step": "3.7-7.1",
   "step_ms": "6.7-8.9"
  },
- "serving_io": "read_bytes delta 0 over 40 requests (3090D-30); experts 10,496 in VRAM, 0 host, 0 disk; KV in VRAM"
+ "serving_io": "read_bytes delta 0 over 40 requests (3090D-30); experts 10,496 in VRAM, 0 host, 0 disk; KV in VRAM",
+ "does_not_show_extra": "gpu-unlock locked/unlocked A/B of QEngine 2.7.3 itself (all QE numbers are with the unlock active)"
 }
