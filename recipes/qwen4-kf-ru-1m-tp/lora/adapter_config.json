@@ -1,0 +1,15 @@
+{
+ "peft_type": "LORA",
+ "r": 1,
+ "lora_alpha": 1.0,
+ "target_modules": [
+  "lm_head"
+ ],
+ "bias": "none",
+ "task_type": "CAUSAL_LM",
+ "base_model_name_or_path": "/var/lib/ollama/bench-qwen4-vllm",
+ "fan_in_fan_out": false,
+ "use_rslora": false,
+ "inference_mode": true,
+ "lora_dropout": 0.0
+}

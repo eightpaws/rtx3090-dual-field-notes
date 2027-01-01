@@ -1,0 +1,18 @@
+[Unit]
+Description=Qwen4-35B-A3B QEngine final (A-KF+ru-fix, TP, KV4 1M, 2x3090, port 8103)
+After=network-online.target
+Wants=network-online.target
+Conflicts=qwen4-vllm.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/home/hermes/QEngine
+ExecStart=/usr/local/bin/qwen4-qe-start
+KillMode=mixed
+TimeoutStopSec=45
+Restart=no
+
+[Install]
+WantedBy=multi-user.target
