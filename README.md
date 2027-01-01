@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **15** - 3 positive, 10 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **20** - 3 positive, 15 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -38,6 +38,11 @@ Closed experiments: **15** - 3 positive, 10 mixed, 1 negative, 1 with no measura
 | [3090D-13](results/3090D-13.md) | Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.35.0: 169.7 / 276.0 / 466.8 agg tok/s at 1 / 4 / 8 slots, 340.8 s load | **Mixed.** vLLM 0.35.0 with MTP-2 is a working TP=2 baseline for Qwen4-35B-A3B on the pair (170 / 276 / 467 agg tok/s at 1 / 4 / 8 slots), but its 340.8 s load, 32k context ceiling and 390k-token KV pool make it the reference to beat rather than the configuration to deploy. |
 | [3090D-14](results/3090D-14.md) | Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0: 180.2 / 394.5 / 578.3 agg tok/s, TTFT 0.10 / 0.382 / 0.40 s, 470k context | **Mixed.** vLLM 0.36.0 serves Qwen4-35B-A3B on the pair at 180 / 395 / 578 agg tok/s and cuts median TTFT to 0.10 / 0.38 / 0.40 s, but the measured gain over 0.35.0 belongs to the 0.36.0 stack as configured here (470k context, 0.93 memory fraction, LoRA loaded, temperature 0.0), not to the version alone, and at a single slot it is inside the spread between two repetitions. |
 | [3090D-15](results/3090D-15.md) | Qwen4-35B-A3B TP=2 with NVFP4 KV cache on vLLM 0.36.0: 185.0 / 421.9 / 627.1 agg tok/s, 2.84x KV pool | **Mixed.** NVFP4 KV cache on vLLM 0.36.0 is worth it for the memory, not for the speed: it multiplies the KV pool by 2.84 (1.77M tokens at the same budget) while decode stays within run-to-run noise of BF16 KV (+3 to +8 %, own repetitions span 7 %) and TTFT is consistently lower; whether the quantized KV changes answer quality was not measured. |
+| [3090D-16](results/3090D-16.md) | Qwen4-35B-A3B A-INT6 on QEngine 2.7.3 (two 3090s): 184/418/629/792 agg tok/s, 8-pack 122/150, best upstream KLD 0.041 but 3-9 % slower than A-KF | **Mixed.** A-INT6 is the accuracy-first checkpoint by upstream KLD (0.041) but on this pair it is 3-9 % slower than A-KF at equal quality proxies and with a 44 % smaller KV pool, so it is the pick only when the weight-level KLD matters more than speed. |
+| [3090D-17](results/3090D-17.md) | Qwen4-35B-A3B A-KF on QEngine 2.7.3 (two 3090s): 203/460/670/814 agg tok/s, TTFT 1.06/3.90/7.81 s, 8-pack 122/150, best of five checkpoints | **Mixed.** A-KF is the checkpoint to deploy on two 3090s with QEngine 2.7.3: top TTFT (1.06 / 3.90 / 7.81 s), 814 agg tok/s at 16 slots, 8-pack 122/150, rag20 1.000, judge 4.61, and no other checkpoint beats it on more than one axis. |
+| [3090D-18](results/3090D-18.md) | Qwen4-35B-A3B AutoRound W4A16 on QEngine 2.7.3 (two 3090s): 201/464/653/840 agg tok/s, 8-pack 114/150, rag20 0.967 | **Mixed.** AutoRound W4A16 is a speed peer of A-KF (201 / 464 / 653 / 840 agg tok/s) but loses on quality proxies (8-pack 114 against 122, rag20 0.967 against 1.000), so it is not the checkpoint to pick over A-KF. |
+| [3090D-19](results/3090D-19.md) | Qwen4-35B-A3B A (INT4-DenseINT8) on QEngine 2.7.3 (two 3090s): 187/425/625/782 agg tok/s, 8-pack 114/150, best vision 8/12 photos | **Mixed.** The original A checkpoint is superseded by A-KF: equal or better on every measured axis except vision photos (8/12 against 6/12), where it leads among five weak results; it is the slowest at slots and TTFT and 8-pack stays at 114/150. |
+| [3090D-20](results/3090D-20.md) | Qwen4-35B-A3B B (INT4-DenseINT4) on QEngine 2.7.3 (two 3090s): fastest c=1 (342/542 nar/code) and 693 at 8 slots, but 8-pack 112/150 | **Mixed.** B buys at most +6 to +9 % single-stream decode and a slightly bigger KV pool with the lowest quality proxies of the five (8-pack 112/150, Russian judge 3.33, 16 slots worse than A-KF), so it is not worth it for a quality-first deployment. |
 
 ## Method in one paragraph
 
