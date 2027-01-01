@@ -1,0 +1,570 @@
+{
+ "id": "3090D-25",
+ "task": "T-05 vLLM 0.36 defaults: scheduler, sampler and dual-batch overlap on Qwen4-35B-A3B W4A16 TP=2",
+ "model": {
+  "weights": "/var/lib/ollama/bench-qwen4-vllm",
+  "quant": "Qwen4-35B-A3B W4A16 compressed-tensors (int4 + uint4) for vLLM 0.36",
+  "drafter": "MTP n=2 (speculative_config method mtp, index_share_for_mtp_iteration true)",
+  "lora": "ru-fix rank 1 enabled on base/asd4/noasync/sampler; absent on the dbo attempt"
+ },
+ "engine": {
+  "name": "vLLM",
+  "version": "0.36.0",
+  "venv": "/home/hermes/venv-vllm36",
+  "torch_cuda": "torch 2.14.0+cu130, CUDA 13.5.1 as recorded in 3090D-21/23 for the same venv; not re-read in this run",
+  "server_flags_common": "--served-model-name qwen4 --trust-remote-code --hf-overrides '{\"architectures\":[\"Qwen4MoeForConditionalGeneration\"],\"model_type\":\"qwen4_exp\"}' --tensor-parallel-size 2 --max-model-len 470000 --gpu-memory-utilization 0.93 --kv-offloading-size 32 --max-num-seqs 16 --max-num-batched-tokens 4096 --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --engram-config.disk_offload false --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true}' --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --kv-cache-dtype nvfp4 --port 8303 --host 127.0.0.1",
+  "variants": {
+   "base": "defaults of 0.36 (async scheduling on, depth 2) + --enable-lora --max-lora-rank 1 --lora-modules ru-fix=/home/hermes/qwen4-ru-lora-peft (identical to D-15)",
+   "asd4": "base + --async-scheduling --async-scheduling-depth 4",
+   "noasync": "base + --no-async-scheduling",
+   "dbo": "--enable-dbo without LoRA",
+   "dbo_lora": "base + --enable-dbo",
+   "sampler": "base server, extra probe temp 0.7 / top_p 0.9 against greedy (temp 0, top_p 1.0), slots 1 and 8"
+  },
+  "env": {
+   "CUDA_HOME": "/home/hermes/venv-vllm36/lib/python3.12/site-packages/nvidia/cu13",
+   "VLLM_USE_FLASHINFER_SAMPLER": "0",
+   "VLLM_CACHE_ROOT": "/home/hermes/engine-cache/qwen4-vllm36-nvfp4kv",
+   "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+   "NCCL_P2P_DISABLE": "1",
+   "OMP_NUM_THREADS": "1",
+   "VLLM_NO_USAGE_STATS": "1",
+   "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB": "128"
+  },
+  "vram_after_stop": "21421 MiB on each card after asd4 and after noasync (run.log nvidia-smi lines); idle VRAM before the first boot not recorded",
+  "sampler_defaults_note": "script header of 3090D-T05.sh: base is D-15 exact, Triton top-k/top-p sampling already the 0.36 default"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "not recorded in the run logs; 620.85.02 on the host in cards 3090D-17/21/23 for the same period",
+  "gpu_unlock": "2.0.0 active",
+  "power_limit_w": 320
+ },
+ "commands": [
+  "bash scripts/3090D-T05.sh   # base, asd4, noasync, dbo (with the variants listed in engine.variants), bench per config: SWEEP_OUT=$D python3 bench_d14_16.py (slots 1,4,8,16; n=2)",
+  "SWEEP_OUT=$O/sampler python3 $S/scripts/sampler_probe_t05.py   # greedy vs temp 0.7 / top_p 0.9, slots 1 and 8, n=2",
+  "grep -E 'NotImplementedError|dual-batch' out/3090D-T05/dbo/server.log out/3090D-T05/dbo_lora/server.log"
+ ],
+ "source": "D:/work/sweep-2027-01/out/3090D-T05/{base,asd4,noasync}/{d14_results.json,run.log,server.log}, sampler/sampler_results.json, dbo/server.log, dbo_lora/server.log, walls.txt, run.log; scripts/3090D-T05.sh, scripts/3090D-T05-sampler.sh, scripts/sampler_probe_t05.py; run notes D:/work/dnevnik/ai-team/s9-010-T05-vllm-defaults.md",
+ "measured": {
+  "bench": "bench_d14_16.py, 2 reps per slot, value reported = best of 2",
+  "variants": {
+   "base": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.37,
+        "out_tokens": 256,
+        "agg_tok_s": 186.3,
+        "per_req_tok_s": 186.3,
+        "ttft_p50": 0.142,
+        "ttft_p95": 0.142
+       },
+       {
+        "wall_s": 1.4,
+        "out_tokens": 256,
+        "agg_tok_s": 183.4,
+        "per_req_tok_s": 183.4,
+        "ttft_p50": 0.075,
+        "ttft_p95": 0.075
+       }
+      ],
+      "best": {
+       "wall_s": 1.37,
+       "out_tokens": 256,
+       "agg_tok_s": 186.3,
+       "per_req_tok_s": 186.3,
+       "ttft_p50": 0.142,
+       "ttft_p95": 0.142
+      },
+      "spread_pct": 1.6
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.5,
+        "out_tokens": 1024,
+        "agg_tok_s": 409.0,
+        "per_req_tok_s": 102.3,
+        "ttft_p50": 0.357,
+        "ttft_p95": 0.357
+       },
+       {
+        "wall_s": 2.43,
+        "out_tokens": 1024,
+        "agg_tok_s": 421.5,
+        "per_req_tok_s": 105.4,
+        "ttft_p50": 0.368,
+        "ttft_p95": 0.368
+       }
+      ],
+      "best": {
+       "wall_s": 2.43,
+       "out_tokens": 1024,
+       "agg_tok_s": 421.5,
+       "per_req_tok_s": 105.4,
+       "ttft_p50": 0.368,
+       "ttft_p95": 0.368
+      },
+      "spread_pct": 3.0
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.36,
+        "out_tokens": 2048,
+        "agg_tok_s": 609.0,
+        "per_req_tok_s": 76.1,
+        "ttft_p50": 0.363,
+        "ttft_p95": 0.368
+       },
+       {
+        "wall_s": 3.31,
+        "out_tokens": 2048,
+        "agg_tok_s": 619.6,
+        "per_req_tok_s": 77.4,
+        "ttft_p50": 0.346,
+        "ttft_p95": 0.35
+       }
+      ],
+      "best": {
+       "wall_s": 3.31,
+       "out_tokens": 2048,
+       "agg_tok_s": 619.6,
+       "per_req_tok_s": 77.4,
+       "ttft_p50": 0.346,
+       "ttft_p95": 0.35
+      },
+      "spread_pct": 1.7
+     },
+     "16": {
+      "reps": [
+       {
+        "wall_s": 4.85,
+        "out_tokens": 4096,
+        "agg_tok_s": 844.5,
+        "per_req_tok_s": 52.8,
+        "ttft_p50": 0.408,
+        "ttft_p95": 0.414
+       },
+       {
+        "wall_s": 4.84,
+        "out_tokens": 4096,
+        "agg_tok_s": 846.0,
+        "per_req_tok_s": 52.9,
+        "ttft_p50": 0.397,
+        "ttft_p95": 0.403
+       }
+      ],
+      "best": {
+       "wall_s": 4.84,
+       "out_tokens": 4096,
+       "agg_tok_s": 846.0,
+       "per_req_tok_s": 52.9,
+       "ttft_p50": 0.397,
+       "ttft_p95": 0.403
+      },
+      "spread_pct": 0.2
+     }
+    }
+   },
+   "asd4": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.41,
+        "out_tokens": 256,
+        "agg_tok_s": 182.0,
+        "per_req_tok_s": 182.0,
+        "ttft_p50": 0.139,
+        "ttft_p95": 0.139
+       },
+       {
+        "wall_s": 1.36,
+        "out_tokens": 256,
+        "agg_tok_s": 188.3,
+        "per_req_tok_s": 188.3,
+        "ttft_p50": 0.097,
+        "ttft_p95": 0.097
+       }
+      ],
+      "best": {
+       "wall_s": 1.36,
+       "out_tokens": 256,
+       "agg_tok_s": 188.3,
+       "per_req_tok_s": 188.3,
+       "ttft_p50": 0.097,
+       "ttft_p95": 0.097
+      },
+      "spread_pct": 3.3
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.7,
+        "out_tokens": 1024,
+        "agg_tok_s": 378.7,
+        "per_req_tok_s": 94.7,
+        "ttft_p50": 0.516,
+        "ttft_p95": 0.517
+       },
+       {
+        "wall_s": 2.57,
+        "out_tokens": 1024,
+        "agg_tok_s": 398.5,
+        "per_req_tok_s": 99.6,
+        "ttft_p50": 0.486,
+        "ttft_p95": 0.487
+       }
+      ],
+      "best": {
+       "wall_s": 2.57,
+       "out_tokens": 1024,
+       "agg_tok_s": 398.5,
+       "per_req_tok_s": 99.6,
+       "ttft_p50": 0.486,
+       "ttft_p95": 0.487
+      },
+      "spread_pct": 5.0
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.54,
+        "out_tokens": 2048,
+        "agg_tok_s": 578.7,
+        "per_req_tok_s": 72.3,
+        "ttft_p50": 0.508,
+        "ttft_p95": 0.512
+       },
+       {
+        "wall_s": 3.57,
+        "out_tokens": 2048,
+        "agg_tok_s": 573.2,
+        "per_req_tok_s": 71.6,
+        "ttft_p50": 0.511,
+        "ttft_p95": 0.516
+       }
+      ],
+      "best": {
+       "wall_s": 3.54,
+       "out_tokens": 2048,
+       "agg_tok_s": 578.7,
+       "per_req_tok_s": 72.3,
+       "ttft_p50": 0.508,
+       "ttft_p95": 0.512
+      },
+      "spread_pct": 1.0
+     },
+     "16": {
+      "reps": [
+       {
+        "wall_s": 5.0,
+        "out_tokens": 4096,
+        "agg_tok_s": 819.0,
+        "per_req_tok_s": 51.2,
+        "ttft_p50": 0.514,
+        "ttft_p95": 0.523
+       },
+       {
+        "wall_s": 5.0,
+        "out_tokens": 4096,
+        "agg_tok_s": 818.9,
+        "per_req_tok_s": 51.2,
+        "ttft_p50": 0.52,
+        "ttft_p95": 0.528
+       }
+      ],
+      "best": {
+       "wall_s": 5.0,
+       "out_tokens": 4096,
+       "agg_tok_s": 819.0,
+       "per_req_tok_s": 51.2,
+       "ttft_p50": 0.514,
+       "ttft_p95": 0.523
+      },
+      "spread_pct": 0.0
+     }
+    }
+   },
+   "noasync": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 2.24,
+        "out_tokens": 256,
+        "agg_tok_s": 114.4,
+        "per_req_tok_s": 114.4,
+        "ttft_p50": 0.137,
+        "ttft_p95": 0.137
+       },
+       {
+        "wall_s": 2.05,
+        "out_tokens": 256,
+        "agg_tok_s": 124.7,
+        "per_req_tok_s": 124.7,
+        "ttft_p50": 0.093,
+        "ttft_p95": 0.093
+       }
+      ],
+      "best": {
+       "wall_s": 2.05,
+       "out_tokens": 256,
+       "agg_tok_s": 124.7,
+       "per_req_tok_s": 124.7,
+       "ttft_p50": 0.093,
+       "ttft_p95": 0.093
+      },
+      "spread_pct": 8.3
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 3.4,
+        "out_tokens": 1024,
+        "agg_tok_s": 300.9,
+        "per_req_tok_s": 75.2,
+        "ttft_p50": 0.451,
+        "ttft_p95": 0.452
+       },
+       {
+        "wall_s": 3.22,
+        "out_tokens": 1024,
+        "agg_tok_s": 318.1,
+        "per_req_tok_s": 79.5,
+        "ttft_p50": 0.449,
+        "ttft_p95": 0.451
+       }
+      ],
+      "best": {
+       "wall_s": 3.22,
+       "out_tokens": 1024,
+       "agg_tok_s": 318.1,
+       "per_req_tok_s": 79.5,
+       "ttft_p50": 0.449,
+       "ttft_p95": 0.451
+      },
+      "spread_pct": 5.4
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 4.2,
+        "out_tokens": 2048,
+        "agg_tok_s": 488.1,
+        "per_req_tok_s": 61.0,
+        "ttft_p50": 0.466,
+        "ttft_p95": 0.47
+       },
+       {
+        "wall_s": 3.98,
+        "out_tokens": 2048,
+        "agg_tok_s": 514.2,
+        "per_req_tok_s": 64.3,
+        "ttft_p50": 0.443,
+        "ttft_p95": 0.446
+       }
+      ],
+      "best": {
+       "wall_s": 3.98,
+       "out_tokens": 2048,
+       "agg_tok_s": 514.2,
+       "per_req_tok_s": 64.3,
+       "ttft_p50": 0.443,
+       "ttft_p95": 0.446
+      },
+      "spread_pct": 5.1
+     },
+     "16": {
+      "reps": [
+       {
+        "wall_s": 5.49,
+        "out_tokens": 4096,
+        "agg_tok_s": 745.6,
+        "per_req_tok_s": 46.6,
+        "ttft_p50": 0.501,
+        "ttft_p95": 0.508
+       },
+       {
+        "wall_s": 4.9,
+        "out_tokens": 4096,
+        "agg_tok_s": 835.1,
+        "per_req_tok_s": 52.2,
+        "ttft_p50": 0.469,
+        "ttft_p95": 0.476
+       }
+      ],
+      "best": {
+       "wall_s": 4.9,
+       "out_tokens": 4096,
+       "agg_tok_s": 835.1,
+       "per_req_tok_s": 52.2,
+       "ttft_p50": 0.469,
+       "ttft_p95": 0.476
+      },
+      "spread_pct": 10.7
+     }
+    }
+   }
+  },
+  "sampler": {
+   "probe": "sampler_probe_t05.py, 8 RU/EN prompts, max_tokens 256, 2 reps, value reported = best of 2",
+   "results": {
+    "greedy_c1": {
+     "reps": [
+      {
+       "wall_s": 1.54,
+       "out_tokens": 256,
+       "agg_tok_s": 165.7,
+       "per_req_tok_s": 165.7,
+       "itl_p50_ms": 10.7,
+       "itl_p95_ms": 13.9,
+       "ttft_p50": 0.162,
+       "ttft_p95": 0.162
+      },
+      {
+       "wall_s": 1.46,
+       "out_tokens": 256,
+       "agg_tok_s": 175.0,
+       "per_req_tok_s": 175.0,
+       "itl_p50_ms": 10.9,
+       "itl_p95_ms": 14.6,
+       "ttft_p50": 0.095,
+       "ttft_p95": 0.095
+      }
+     ],
+     "best": {
+      "wall_s": 1.46,
+      "out_tokens": 256,
+      "agg_tok_s": 175.0,
+      "per_req_tok_s": 175.0,
+      "itl_p50_ms": 10.9,
+      "itl_p95_ms": 14.6,
+      "ttft_p50": 0.095,
+      "ttft_p95": 0.095
+     }
+    },
+    "greedy_c8": {
+     "reps": [
+      {
+       "wall_s": 3.47,
+       "out_tokens": 2048,
+       "agg_tok_s": 590.4,
+       "per_req_tok_s": 73.8,
+       "itl_p50_ms": 24.6,
+       "itl_p95_ms": 30.3,
+       "ttft_p50": 0.458,
+       "ttft_p95": 0.461
+      },
+      {
+       "wall_s": 3.46,
+       "out_tokens": 2048,
+       "agg_tok_s": 592.0,
+       "per_req_tok_s": 74.0,
+       "itl_p50_ms": 24.3,
+       "itl_p95_ms": 28.6,
+       "ttft_p50": 0.467,
+       "ttft_p95": 0.47
+      }
+     ],
+     "best": {
+      "wall_s": 3.46,
+      "out_tokens": 2048,
+      "agg_tok_s": 592.0,
+      "per_req_tok_s": 74.0,
+      "itl_p50_ms": 24.3,
+      "itl_p95_ms": 28.6,
+      "ttft_p50": 0.467,
+      "ttft_p95": 0.47
+     }
+    },
+    "topp09_c1": {
+     "reps": [
+      {
+       "wall_s": 1.65,
+       "out_tokens": 256,
+       "agg_tok_s": 155.2,
+       "per_req_tok_s": 155.2,
+       "itl_p50_ms": 11.1,
+       "itl_p95_ms": 18.5,
+       "ttft_p50": 0.098,
+       "ttft_p95": 0.098
+      },
+      {
+       "wall_s": 1.69,
+       "out_tokens": 256,
+       "agg_tok_s": 151.8,
+       "per_req_tok_s": 151.8,
+       "itl_p50_ms": 11.5,
+       "itl_p95_ms": 20.2,
+       "ttft_p50": 0.096,
+       "ttft_p95": 0.096
+      }
+     ],
+     "best": {
+      "wall_s": 1.65,
+      "out_tokens": 256,
+      "agg_tok_s": 155.2,
+      "per_req_tok_s": 155.2,
+      "itl_p50_ms": 11.1,
+      "itl_p95_ms": 18.5,
+      "ttft_p50": 0.098,
+      "ttft_p95": 0.098
+     }
+    },
+    "topp09_c8": {
+     "reps": [
+      {
+       "wall_s": 3.56,
+       "out_tokens": 2048,
+       "agg_tok_s": 576.0,
+       "per_req_tok_s": 72.0,
+       "itl_p50_ms": 24.7,
+       "itl_p95_ms": 28.3,
+       "ttft_p50": 0.45,
+       "ttft_p95": 0.451
+      },
+      {
+       "wall_s": 3.49,
+       "out_tokens": 2048,
+       "agg_tok_s": 587.6,
+       "per_req_tok_s": 73.5,
+       "itl_p50_ms": 24.7,
+       "itl_p95_ms": 28.6,
+       "ttft_p50": 0.493,
+       "ttft_p95": 0.495
+      }
+     ],
+     "best": {
+      "wall_s": 3.49,
+      "out_tokens": 2048,
+      "agg_tok_s": 587.6,
+      "per_req_tok_s": 73.5,
+      "itl_p50_ms": 24.7,
+      "itl_p95_ms": 28.6,
+      "ttft_p50": 0.493,
+      "ttft_p95": 0.495
+     }
+    }
+   }
+  },
+  "walls": {
+   "dbo": "start failed",
+   "dbo_log": "NotImplementedError: Qwen4Exp PLE/QSA does not support dual-batch overlap or microbatching",
+   "dbo_lora": "start failed, walls.txt: dbo_lora rejected rc=2, same NotImplementedError",
+   "logs": "dbo/server.log and dbo_lora/server.log, 6373 and 6550 bytes, no HTTP 200 reached"
+  }
+ },
+ "references": {
+  "3090D-15": "D-15 (base of this run): 185.0 / 421.9 / 627.1 agg tok/s at 1 / 4 / 8 slots",
+  "T-04 98k (run notes s9-005)": "188.3 / 424.3 / 611.9 / 865.2 agg tok/s at 1 / 4 / 8 / 16 slots"
+ },
+ "notes": "base reproduces D-15 within noise: 186.3 / 421.5 / 619.6 / 846.0 against 185.0 / 421.9 / 627.1. Async depth 4 is not an improvement: 188.3 / 398.5 / 578.7 / 819.0, i.e. -5 % at 4 and 8 slots. Switching async scheduling off costs 33 % at one slot (124.7 vs 186.3) and 25 % at four and 8 slots (318.1, 514.2), so the 0.36 async default is the right setting. The sampler probe varies temperature together with top_p (temp 0.7, top_p 0.9 against greedy), so the 11 % single-slot drop (155.2 vs 175.0, ITL p50 11.1 vs 10.9 ms) cannot be attributed to top-p alone; at 8 slots the two are equal within noise (587.6 vs 592.0, ITL p50 24.7 vs 24.3 ms). Dual-batch overlap (--enable-dbo) does not start with or without LoRA."
+}

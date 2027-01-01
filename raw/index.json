@@ -136,5 +136,35 @@
     "title": "Qwen4-35B-A3B on vLLM 0.36.0 PP=2: power limit 250-370 W is neutral (205-223 W drawn), concurrency saturates at 16 slots (1139 agg tok/s), mixed heterogeneous load 238/280 agg tok/s, club-recipe medium 67/75, judge ALL 4.88",
     "result_type": "mixed",
     "verdict": "PP=2 + MTP n=2 with BATCH=16384 is not power-bound: 250 W gives the same nar/code (191.6/232.9) and 16-slot throughput (1154) as 320 W (193.6/232.2, 1168), with draw 205-223 W average and 67-76 C; 370 W adds at most 2-3 %. Throughput saturates at 16 concurrent sequences (1139 agg tok/s; 24 and 32 add nothing and push p95 TTFT to 3.3-4.0 s). Mixed heterogeneous load (prose, code, short chat, JSON, RAG 10.7k-token prefix) gives 237.5 agg tok/s at 8 and 280.0 at 16, 0 errors; single-stream RAG TTFT 1.13 s. Quality on the same server: club benchlocal medium (per-pack default thinking) 67/75, judge over 4 runs ALL 4.88 (facts 4.96, coherence 4.75, Russian 4.83, code 5.00) with one word-count boundary defect, code tests 11/12, HumanEval+ 29-30/30, LCB v6 14-17/30 - no drop against TP=2."
+  },
+  {
+    "id": "3090D-24",
+    "title": "Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0: --attention-backend does not pick the text kernels (all three backends log QWEN4_EXP_QSA_TRITON), best-of-two 204/418/582 to 184/430/599 agg tok/s at 1/4/8 slots",
+    "result_type": "negative",
+    "verdict": "On Qwen4-35B-A3B with vLLM 0.36.0 the `--attention-backend` flag changes nothing on SM86: the text layers stay on QWEN4_EXP_QSA_TRITON in all three runs and the per-backend differences are repeat noise; a real backend choice would require patching the Qwen4 QSA path."
+  },
+  {
+    "id": "3090D-25",
+    "title": "Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0: 0.36 defaults give 186/422/620/846 agg tok/s, async depth 4 and --no-async-scheduling do not beat them, --enable-dbo refuses to start (Qwen4Exp PLE/QSA)",
+    "result_type": "mixed",
+    "verdict": "No scheduler or sampler setting beats the vLLM 0.36 defaults for this model: keep async scheduling at its default depth 2, do not enable DBO (the Qwen4 PLE/QSA path raises NotImplementedError), and non-greedy sampling is cheap at 8 slots and costs about 11 % at one."
+  },
+  {
+    "id": "3090D-26",
+    "title": "Qwen4-35B-A3B W4A16 TP=2 on vLLM 0.36.0 (SM86): Humming MoE/linear kernels against Marlin in ABBA give B/A 0.95-1.01 on decode, equal TTFT, KLD mean 0.063-0.065 with 96.6 % top-1 agreement",
+    "result_type": "negative",
+    "verdict": "Humming does not help on two 3090s at SM86: it matches Marlin within 0.95-1.01x on decode, is equal on TTFT and 8-slot aggregate, and keeps the distribution within KLD 0.063; the 1.1-3.4x Humming gains quoted for WNA16 come from H100 and do not transfer."
+  },
+  {
+    "id": "3090D-27",
+    "title": "Qwen4-35B-A3B on two 3090s: the only quant that starts at a 500k context in vLLM 0.36.0 is W4A16, 176.5/402.7/567.5/839.9 agg tok/s, TTFT 1.71/6.78/13.67 s, KV NVFP4 1,775,862 tokens, rag20 20/20",
+    "result_type": "mixed",
+    "verdict": "For a 500k context on two RTX 3090s in vLLM 0.36.0 the answer is the current W4A16 checkpoint: it is the only local quant that loads, it serves 500k with 3.55 concurrent full-context requests, 176.5/402.7/567.5/839.9 agg tok/s, TTFT 1.71/6.78/13.67 s and rag20 20/20, at a 3-10 % speed cost against the 470k and 98k baselines; EXL3 and all local GGUF builds do not load in this engine."
+  },
+  {
+    "id": "3090D-28",
+    "title": "llama.cpp v1.3.0 dual-3090 club recipe for Qwen4-35B-A3B UD-Q4_K_M: lazy table off is 5x, MTP off is +66 %, best 16 slots 106.5/247.1/317.8/383.7 or 103.4/238.8/308.2/375.6 with 16 x 64k, vision 4/12",
+    "result_type": "mixed",
+    "verdict": "On two 3090s the club llama.cpp recipe works only after two changes - `--lazy-mode off` (5x) and SPEC_N=0 (+66 % at 16 slots) - and even then it delivers 106.5 / 247.1 / 317.8 / 383.7 agg tok/s (q8_0, 16k per slot) or 103.4 / 238.8 / 308.2 / 375.6 with 16 x 64k on q4_0 KV, i.e. 45-58 % of the vLLM 0.36 numbers; it stays a reserve path for RAG, the disk cache and vision, not the main 16-slot server."
   }
 ]

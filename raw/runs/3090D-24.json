@@ -1,0 +1,330 @@
+{
+ "id": "3090D-24",
+ "task": "T-02 attention backend flag on vLLM 0.36.0, Qwen4-35B-A3B W4A16 TP=2",
+ "model": {
+  "weights": "/var/lib/ollama/bench-qwen4-vllm",
+  "quant": "Qwen4-35B-A3B W4A16 compressed-tensors (int4 + uint4) for vLLM 0.36",
+  "drafter": "MTP n=2 (speculative_config method mtp, index_share_for_mtp_iteration true)"
+ },
+ "engine": {
+  "name": "vLLM",
+  "version": "0.36.0",
+  "venv": "/home/hermes/venv-vllm36",
+  "torch_cuda": "torch 2.14.0+cu130, CUDA 13.5.1 as recorded in 3090D-21/23 for the same venv; not re-read in this run",
+  "attention_backend_flag": [
+   "TRITON_ATTN",
+   "FLASH_ATTN",
+   "FLASHINFER"
+  ],
+  "server_flags": ".../venv-vllm36/bin/vllm serve /var/lib/ollama/bench-qwen4-vllm --served-model-name qwen4 --trust-remote-code --hf-overrides '{\"architectures\":[\"Qwen4MoeForConditionalGeneration\"],\"model_type\":\"qwen4_exp\"}' --tensor-parallel-size 2 --max-model-len 470000 --gpu-memory-utilization 0.93 --kv-offloading-size 32 --max-num-seqs 16 --max-num-batched-tokens 4096 --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --engram-config.disk_offload false --attention-backend <BACKEND> --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true}' --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --kv-cache-dtype nvfp4 --port 8303 --host 127.0.0.1 --enable-lora --max-lora-rank 1 --lora-modules ru-fix=/home/hermes/qwen4-ru-lora-peft",
+  "env": {
+   "CUDA_HOME": "/home/hermes/venv-vllm36/lib/python3.12/site-packages/nvidia/cu13",
+   "VLLM_USE_FLASHINFER_SAMPLER": "0",
+   "VLLM_CACHE_ROOT": "/home/hermes/engine-cache/qwen4-vllm36-nvfp4kv",
+   "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+   "NCCL_P2P_DISABLE": "1",
+   "OMP_NUM_THREADS": "1",
+   "VLLM_NO_USAGE_STATS": "1",
+   "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB": "128"
+  },
+  "kv": "NVFP4 KV cache, kv-offloading 32, max-model-len 470000, 16 seqs, 4096 batched tokens, MTP n=2",
+  "vram_at_start": "not recorded in the T-02 logs",
+  "kernel_assignment_from_server_log": {
+   "note": "identical attention table in all three runs (TRITON_ATTN, FLASH_ATTN, FLASHINFER)",
+   "self_attn_10_layers": "QWEN4_EXP_QSA_TRITON [kv_cache=nvfp4], language_model.model.layers.[3-39 (10)]",
+   "self_attn_mtp_1_layer": "QWEN4_EXP_QSA_TRITON [kv_cache=nvfp4], model.layers.[0]",
+   "indexer": "QWEN4_EXP_QSA_INDEXER, 20 + 2 modules",
+   "visual": "visual.blocks.[0-26].attn.attn = FLASH_ATTN, 27 modules; the text benchmark does not touch vision"
+  }
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "not recorded in the run logs; 620.85.02 on the host in cards 3090D-17/21/23 for the same period",
+  "gpu_unlock": "2.0.0 active",
+  "power_limit_w": 320
+ },
+ "commands": [
+  "SWEEP_BACKENDS='TRITON_ATTN FLASH_ATTN FLASHINFER' SWEEP_NS=2 bash scripts/3090D-T02.sh   # serve command per backend as listed in engine.server_flags, port 8303",
+  "SWEEP_OUT=$D python3 /srv/media/model-sweep/2027-01/bench_d14.py   # slots 1, 4, 8; 2 reps each; 256/1024/2048 output tokens",
+  "python3 tools/check_index.py (repo side, not part of the run)"
+ ],
+ "source": "D:/work/sweep-2027-01/out/3090D-T02/{TRITON_ATTN,FLASH_ATTN,FLASHINFER}/{d14_results.json,run.log,server.log}; script scripts/3090D-T02.sh; run notes D:/work/dnevnik/ai-team/s9-001-T02-backend.md; copied from ai-gpu on 2026-12-31",
+ "measured": {
+  "bench": "bench_d14.py, 2 reps per slot, value reported = best of 2",
+  "backends": {
+   "TRITON_ATTN": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.49,
+        "out_tokens": 256,
+        "agg_tok_s": 172.1,
+        "per_req_tok_s": 172.1,
+        "ttft_p50": 0.14,
+        "ttft_p95": 0.14
+       },
+       {
+        "wall_s": 1.25,
+        "out_tokens": 256,
+        "agg_tok_s": 204.0,
+        "per_req_tok_s": 204.0,
+        "ttft_p50": 0.08,
+        "ttft_p95": 0.08
+       }
+      ],
+      "best": {
+       "wall_s": 1.25,
+       "out_tokens": 256,
+       "agg_tok_s": 204.0,
+       "per_req_tok_s": 204.0,
+       "ttft_p50": 0.08,
+       "ttft_p95": 0.08
+      }
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.46,
+        "out_tokens": 1024,
+        "agg_tok_s": 416.7,
+        "per_req_tok_s": 104.2,
+        "ttft_p50": 0.386,
+        "ttft_p95": 0.387
+       },
+       {
+        "wall_s": 2.45,
+        "out_tokens": 1024,
+        "agg_tok_s": 417.8,
+        "per_req_tok_s": 104.4,
+        "ttft_p50": 0.365,
+        "ttft_p95": 0.366
+       }
+      ],
+      "best": {
+       "wall_s": 2.45,
+       "out_tokens": 1024,
+       "agg_tok_s": 417.8,
+       "per_req_tok_s": 104.4,
+       "ttft_p50": 0.365,
+       "ttft_p95": 0.366
+      }
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.52,
+        "out_tokens": 2048,
+        "agg_tok_s": 582.0,
+        "per_req_tok_s": 72.8,
+        "ttft_p50": 0.349,
+        "ttft_p95": 0.353
+       },
+       {
+        "wall_s": 5.4,
+        "out_tokens": 2048,
+        "agg_tok_s": 379.0,
+        "per_req_tok_s": 47.4,
+        "ttft_p50": 1.605,
+        "ttft_p95": 1.607
+       }
+      ],
+      "best": {
+       "wall_s": 3.52,
+       "out_tokens": 2048,
+       "agg_tok_s": 582.0,
+       "per_req_tok_s": 72.8,
+       "ttft_p50": 0.349,
+       "ttft_p95": 0.353
+      }
+     }
+    }
+   },
+   "FLASH_ATTN": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.46,
+        "out_tokens": 256,
+        "agg_tok_s": 175.7,
+        "per_req_tok_s": 175.7,
+        "ttft_p50": 0.128,
+        "ttft_p95": 0.128
+       },
+       {
+        "wall_s": 2.68,
+        "out_tokens": 256,
+        "agg_tok_s": 95.6,
+        "per_req_tok_s": 95.6,
+        "ttft_p50": 0.096,
+        "ttft_p95": 0.096
+       }
+      ],
+      "best": {
+       "wall_s": 1.46,
+       "out_tokens": 256,
+       "agg_tok_s": 175.7,
+       "per_req_tok_s": 175.7,
+       "ttft_p50": 0.128,
+       "ttft_p95": 0.128
+      }
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.45,
+        "out_tokens": 1024,
+        "agg_tok_s": 417.1,
+        "per_req_tok_s": 104.3,
+        "ttft_p50": 0.35,
+        "ttft_p95": 0.351
+       },
+       {
+        "wall_s": 2.46,
+        "out_tokens": 1024,
+        "agg_tok_s": 415.6,
+        "per_req_tok_s": 103.9,
+        "ttft_p50": 0.373,
+        "ttft_p95": 0.374
+       }
+      ],
+      "best": {
+       "wall_s": 2.45,
+       "out_tokens": 1024,
+       "agg_tok_s": 417.1,
+       "per_req_tok_s": 104.3,
+       "ttft_p50": 0.35,
+       "ttft_p95": 0.351
+      }
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.41,
+        "out_tokens": 2048,
+        "agg_tok_s": 599.8,
+        "per_req_tok_s": 75.0,
+        "ttft_p50": 0.389,
+        "ttft_p95": 0.393
+       },
+       {
+        "wall_s": 3.26,
+        "out_tokens": 2048,
+        "agg_tok_s": 628.5,
+        "per_req_tok_s": 78.6,
+        "ttft_p50": 0.371,
+        "ttft_p95": 0.376
+       }
+      ],
+      "best": {
+       "wall_s": 3.26,
+       "out_tokens": 2048,
+       "agg_tok_s": 628.5,
+       "per_req_tok_s": 78.6,
+       "ttft_p50": 0.371,
+       "ttft_p95": 0.376
+      }
+     }
+    }
+   },
+   "FLASHINFER": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.5,
+        "out_tokens": 256,
+        "agg_tok_s": 170.9,
+        "per_req_tok_s": 170.9,
+        "ttft_p50": 0.149,
+        "ttft_p95": 0.149
+       },
+       {
+        "wall_s": 1.4,
+        "out_tokens": 256,
+        "agg_tok_s": 183.4,
+        "per_req_tok_s": 183.4,
+        "ttft_p50": 0.073,
+        "ttft_p95": 0.073
+       }
+      ],
+      "best": {
+       "wall_s": 1.4,
+       "out_tokens": 256,
+       "agg_tok_s": 183.4,
+       "per_req_tok_s": 183.4,
+       "ttft_p50": 0.073,
+       "ttft_p95": 0.073
+      }
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.38,
+        "out_tokens": 1024,
+        "agg_tok_s": 430.0,
+        "per_req_tok_s": 107.5,
+        "ttft_p50": 0.377,
+        "ttft_p95": 0.379
+       },
+       {
+        "wall_s": 2.45,
+        "out_tokens": 1024,
+        "agg_tok_s": 417.2,
+        "per_req_tok_s": 104.3,
+        "ttft_p50": 0.387,
+        "ttft_p95": 0.388
+       }
+      ],
+      "best": {
+       "wall_s": 2.38,
+       "out_tokens": 1024,
+       "agg_tok_s": 430.0,
+       "per_req_tok_s": 107.5,
+       "ttft_p50": 0.377,
+       "ttft_p95": 0.379
+      }
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.42,
+        "out_tokens": 2048,
+        "agg_tok_s": 598.8,
+        "per_req_tok_s": 74.9,
+        "ttft_p50": 0.425,
+        "ttft_p95": 0.431
+       },
+       {
+        "wall_s": 3.46,
+        "out_tokens": 2048,
+        "agg_tok_s": 592.7,
+        "per_req_tok_s": 74.1,
+        "ttft_p50": 0.404,
+        "ttft_p95": 0.406
+       }
+      ],
+      "best": {
+       "wall_s": 3.42,
+       "out_tokens": 2048,
+       "agg_tok_s": 598.8,
+       "per_req_tok_s": 74.9,
+       "ttft_p50": 0.425,
+       "ttft_p95": 0.431
+      }
+     }
+    }
+   }
+  }
+ },
+ "references": {
+  "3090D-15": "D-15, no MTP, nvfp4 KV, no explicit backend: 185.0 / 421.9 / 627.1 agg tok/s at 1 / 4 / 8 slots",
+  "T-01 n=2": "MTP n=2, no explicit backend: 188.2 / 421.9 / 634.6 agg tok/s at 1 / 4 / 8 slots (out/3090D-T01, run notes s8-001)"
+ },
+ "notes": "The flag is accepted and all three backends start and serve, but it changes no text kernel: every run logs QWEN4_EXP_QSA_TRITON for the 10 language self_attn layers, the MTP drafter layer and QWEN4_EXP_QSA_INDEXER for the indexers; only the vision tower is FLASH_ATTN in all three logs. Per-backend 1-slot values range 175.7-204.0 and 8-slot 582.0-628.5, with single-rep collapses inside the 2 reps (TRITON 8 slots 379.0 vs 582.0; FLASH_ATTN 1 slot 95.6 vs 175.7), so the spread is repeat noise, not a backend effect. Run notes: QSA HiSparse/FlashInfer prefill is available on SM100 only, not on SM86, so a real text-backend choice would need a patch to vllm/models/qwen4_exp/nvidia/qsa.py."
+}

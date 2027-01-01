@@ -1,0 +1,795 @@
+{
+ "id": "3090D-28",
+ "task": "llama.cpp v1.3.0 dual-3090 club recipe for Qwen4-35B-A3B (UD-Q4_K_M): -np, lazy mode, MTP, KV type, context",
+ "model": {
+  "weights": "/srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf (UD-Q4_K_M, shard 00001 23.66 GB + shard 00002 11.52 GB)",
+  "mmproj": "/srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf (0.90 GB), run with -mmdev none (encoder on CPU)",
+  "drafter": "embedded MTP head (--spec-type draft-mtp, --spec-draft-n-max 1 or 3 in the club recipe; SPEC_N=0 removes the flags)"
+ },
+ "engine": {
+  "name": "llama.cpp",
+  "version": "1.3.0-dev build 1, commit f1abd29, cu13.5 (BUILD_RC=0, build finished 00:54:42)",
+  "binary": "/home/hermes/llama-130/build-130-cu135/bin/llama-server",
+  "flags_common": "--host 127.0.0.1 --port 8410 --alias qwen4 -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1,1 (per-variant cmd.txt holds the exact line, including -np, -c, --lazy-mode, KV type and spec flags)",
+  "vram_at_start": "not recorded in the llama.cpp logs; the cards were freed from the vLLM prod unit before the session (prod qwen4-vllm :8103 stopped for the run and restored after, health qwen4, 21.2 GB per card)",
+  "bench": "bench_lcpp.py per variant: slots 1/4/8/16, 256/1024/2048/4096 output tokens, 3 reps, median and spread reported; ttft_lcpp.py unique prefix 8k/32k/64k, 3 reps; vision_lcpp.py 12 photos (6 good + 6 bad); cache_lcpp.py; gather_lcpp.py"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "not recorded in the llama.cpp logs; 620.85.02 on the host in cards 3090D-17/21/23 for the same period",
+  "gpu_unlock": "2.0.0 active",
+  "power_limit_w": 320
+ },
+ "commands": [
+  "/home/hermes/llama-130/build-130-cu135/bin/llama-server <flags of the variant, see measured.variants.<name>.cmd> > server.log 2>&1 &",
+  "python3 $S/bench_lcpp.py   # slots 1,4,8,16; 3 reps; writes slots_results.json per variant directory",
+  "python3 $S/ttft_lcpp.py   # unique prefix 8009 / 31843 / 63621 tokens, 3 reps, writes ttft_results.json",
+  "python3 $S/vision_lcpp.py   # 12 photos, writes vision.json",
+  "python3 $S/cache_lcpp.py   # --cache-prompt cold/warm and --cache-disk cold/disk, 25293-token prompt",
+  "python3 $S/gather_lcpp.py"
+ ],
+ "source": "D:/work/sweep-2027-01/out/3090-LCPPDUAL/{np4,np4_lazyoff,np4_lazyoff2,np8_lazyoff,np16_lazyoff,np16_spec0,np16_spec1,np16_kv4,np16_kv4_1m,np4_cachedisk,cachedisk,np16_smrow,np16_faoff,gpu1x}/*; harnesses /srv/media/model-sweep/2027-01/{lcpp_start.sh,run_var.sh,bench_lcpp.py,ttft_lcpp.py,vision_lcpp.py,cache_lcpp.py,gather_lcpp.py}; run notes D:/work/dnevnik/ai-team/s11-003-llamacpp-dual-club.md",
+ "measured": {
+  "variants": {
+   "np4": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 4 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode auto --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 13941,
+      "1": 16299
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 19.1,
+       "median_per_req_tok_s": 19.1,
+       "spread_pct": 31.1,
+       "ttft_p50": 0.472,
+       "reps_agg_tok_s": [
+        14.7,
+        19.1,
+        20.3
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 40.6,
+       "median_per_req_tok_s": 10.1,
+       "spread_pct": 52.1,
+       "ttft_p50": 1.28,
+       "reps_agg_tok_s": [
+        28.5,
+        40.6,
+        49.0
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 64.1,
+       "median_per_req_tok_s": 8.0,
+       "spread_pct": 28.9,
+       "ttft_p50": 11.12,
+       "reps_agg_tok_s": [
+        52.8,
+        64.1,
+        70.9
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 98.4,
+       "median_per_req_tok_s": 6.2,
+       "spread_pct": 17.6,
+       "ttft_p50": 16.497,
+       "reps_agg_tok_s": [
+        85.8,
+        98.4,
+        102.6
+       ]
+      }
+     }
+    }
+   },
+   "np4_lazyoff": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 4 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 13941,
+      "1": 16299
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 93.7,
+       "median_per_req_tok_s": 93.7,
+       "spread_pct": 17.6,
+       "ttft_p50": 0.199,
+       "reps_agg_tok_s": [
+        80.1,
+        93.7,
+        95.9
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 186.3,
+       "median_per_req_tok_s": 46.6,
+       "spread_pct": 20.7,
+       "ttft_p50": 0.936,
+       "reps_agg_tok_s": [
+        160.2,
+        186.3,
+        197.8
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 173.6,
+       "median_per_req_tok_s": 21.7,
+       "spread_pct": 23.3,
+       "ttft_p50": 4.139,
+       "reps_agg_tok_s": [
+        195.8,
+        155.0,
+        173.6
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 194.1,
+       "median_per_req_tok_s": 12.1,
+       "spread_pct": 11.1,
+       "ttft_p50": 8.671,
+       "reps_agg_tok_s": [
+        180.2,
+        201.6,
+        194.1
+       ]
+      }
+     }
+    }
+   },
+   "np8_lazyoff": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 8 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 13899,
+      "1": 16187
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 88.5,
+       "median_per_req_tok_s": 88.5,
+       "spread_pct": 20.8,
+       "ttft_p50": 0.214,
+       "reps_agg_tok_s": [
+        75.5,
+        88.5,
+        93.3
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 167.1,
+       "median_per_req_tok_s": 41.8,
+       "spread_pct": 26.3,
+       "ttft_p50": 0.722,
+       "reps_agg_tok_s": [
+        156.6,
+        167.1,
+        202.8
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 216.9,
+       "median_per_req_tok_s": 27.1,
+       "spread_pct": 5.7,
+       "ttft_p50": 1.479,
+       "reps_agg_tok_s": [
+        226.4,
+        216.9,
+        214.0
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 223.2,
+       "median_per_req_tok_s": 14.0,
+       "spread_pct": 9.4,
+       "ttft_p50": 7.167,
+       "reps_agg_tok_s": [
+        223.2,
+        232.6,
+        211.7
+       ]
+      }
+     }
+    },
+    "ttft": {
+     "8192": {
+      "ttft_avg_s": 2.327,
+      "ttft_min_s": 2.174,
+      "ttft_max_s": 2.433,
+      "prompt_tokens": 8009,
+      "errors": []
+     },
+     "32768": {
+      "ttft_avg_s": 9.293,
+      "ttft_min_s": 8.965,
+      "ttft_max_s": 9.484,
+      "prompt_tokens": 31843,
+      "errors": []
+     },
+     "65536": {
+      "ttft_avg_s": null,
+      "ttft_min_s": null,
+      "ttft_max_s": null,
+      "prompt_tokens": 63598,
+      "errors": [
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (32768 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":32768}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (32768 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":32768}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (32768 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":32768}}"
+      ]
+     }
+    },
+    "vision": {
+     "summary": {
+      "n": 12,
+      "ok": 4,
+      "match_pct": 33.3,
+      "n8": 8,
+      "ok8": 4,
+      "match_pct8": 50.0,
+      "ttft_avg_s": 9.52,
+      "wall_avg_s": 9.568
+     },
+     "rows": [
+      {
+       "item": "photos/good-01.jpg",
+       "expected": "ACCEPT",
+       "verdict": "ACCEPT",
+       "ok": true,
+       "ttft_s": 9.59
+      },
+      {
+       "item": "photos/good-02.jpg",
+       "expected": "ACCEPT",
+       "verdict": "ACCEPT",
+       "ok": true,
+       "ttft_s": 9.463
+      },
+      {
+       "item": "photos/good-03.jpg",
+       "expected": "ACCEPT",
+       "verdict": "ACCEPT",
+       "ok": true,
+       "ttft_s": 9.171
+      },
+      {
+       "item": "photos/good-04.jpg",
+       "expected": "ACCEPT",
+       "verdict": "ACCEPT",
+       "ok": true,
+       "ttft_s": 10.233
+      },
+      {
+       "item": "photos/good-05.jpg",
+       "expected": "ACCEPT",
+       "verdict": "REJECT_LOGIC",
+       "ok": false,
+       "ttft_s": 9.322
+      },
+      {
+       "item": "photos/good-06.jpg",
+       "expected": "ACCEPT",
+       "verdict": "REJECT_LOGIC",
+       "ok": false,
+       "ttft_s": 9.527
+      },
+      {
+       "item": "photos/bad-blur-01.jpg",
+       "expected": "REJECT_BLUR",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 9.238
+      },
+      {
+       "item": "photos/bad-text-02.jpg",
+       "expected": "REJECT_TEXT",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 9.991
+      },
+      {
+       "item": "photos/bad-plastic-03.jpg",
+       "expected": "REJECT_PLASTIC",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 8.844
+      },
+      {
+       "item": "photos/bad-distortion-04.jpg",
+       "expected": "REJECT_DISTORTION",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 9.16
+      },
+      {
+       "item": "photos/bad-motion-05.jpg",
+       "expected": "REJECT_MOTION",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 9.799
+      },
+      {
+       "item": "photos/bad-logic-06.jpg",
+       "expected": "REJECT_LOGIC",
+       "verdict": "ACCEPT",
+       "ok": false,
+       "ttft_s": 9.897
+      }
+     ]
+    }
+   },
+   "np16_lazyoff": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 16 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 14197,
+      "1": 16445
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 89.6,
+       "median_per_req_tok_s": 89.6,
+       "spread_pct": 18.5,
+       "ttft_p50": 0.22,
+       "reps_agg_tok_s": [
+        78.0,
+        94.1,
+        89.6
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 166.7,
+       "median_per_req_tok_s": 41.7,
+       "spread_pct": 26.7,
+       "ttft_p50": 0.748,
+       "reps_agg_tok_s": [
+        154.0,
+        200.3,
+        166.7
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 220.5,
+       "median_per_req_tok_s": 27.6,
+       "spread_pct": 10.7,
+       "ttft_p50": 1.433,
+       "reps_agg_tok_s": [
+        231.0,
+        207.6,
+        220.5
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 231.0,
+       "median_per_req_tok_s": 14.4,
+       "spread_pct": 1.3,
+       "ttft_p50": 3.038,
+       "reps_agg_tok_s": [
+        230.7,
+        231.0,
+        233.7
+       ]
+      }
+     }
+    },
+    "ttft": {
+     "8192": {
+      "ttft_avg_s": 2.709,
+      "ttft_min_s": 2.385,
+      "ttft_max_s": 3.26,
+      "prompt_tokens": 8009,
+      "errors": []
+     },
+     "32768": {
+      "ttft_avg_s": null,
+      "ttft_min_s": null,
+      "ttft_max_s": null,
+      "prompt_tokens": 31820,
+      "errors": [
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (31843 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":31843,\"n_ctx\":16384}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (31843 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":31843,\"n_ctx\":16384}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (31843 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":31843,\"n_ctx\":16384}}"
+      ]
+     },
+     "65536": {
+      "ttft_avg_s": null,
+      "ttft_min_s": null,
+      "ttft_max_s": null,
+      "prompt_tokens": 63598,
+      "errors": [
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":16384}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":16384}}",
+       "HTTP 400: {\"error\":{\"code\":400,\"message\":\"request (63621 tokens) exceeds the available context size (16384 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":63621,\"n_ctx\":16384}}"
+      ]
+     }
+    }
+   },
+   "np16_spec0": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 16 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 14123,
+      "1": 14449
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 106.5,
+       "median_per_req_tok_s": 106.5,
+       "spread_pct": 11.3,
+       "ttft_p50": 0.177,
+       "reps_agg_tok_s": [
+        95.6,
+        107.2,
+        106.5
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 247.1,
+       "median_per_req_tok_s": 61.8,
+       "spread_pct": 2.1,
+       "ttft_p50": 0.631,
+       "reps_agg_tok_s": [
+        247.6,
+        242.4,
+        247.1
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 317.8,
+       "median_per_req_tok_s": 39.7,
+       "spread_pct": 3.0,
+       "ttft_p50": 1.205,
+       "reps_agg_tok_s": [
+        326.9,
+        317.8,
+        317.3
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 383.7,
+       "median_per_req_tok_s": 24.0,
+       "spread_pct": 3.1,
+       "ttft_p50": 2.585,
+       "reps_agg_tok_s": [
+        392.1,
+        383.7,
+        380.0
+       ]
+      }
+     }
+    }
+   },
+   "np16_spec1": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 16 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 1 --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 14169,
+      "1": 16421
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 101.8,
+       "median_per_req_tok_s": 101.8,
+       "spread_pct": 20.3,
+       "ttft_p50": 0.21,
+       "reps_agg_tok_s": [
+        82.9,
+        101.8,
+        102.3
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 208.8,
+       "median_per_req_tok_s": 52.2,
+       "spread_pct": 13.5,
+       "ttft_p50": 0.665,
+       "reps_agg_tok_s": [
+        191.7,
+        219.6,
+        208.8
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 262.8,
+       "median_per_req_tok_s": 32.9,
+       "spread_pct": 4.5,
+       "ttft_p50": 1.335,
+       "reps_agg_tok_s": [
+        262.2,
+        274.3,
+        262.8
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 299.4,
+       "median_per_req_tok_s": 18.7,
+       "spread_pct": 4.5,
+       "ttft_p50": 2.955,
+       "reps_agg_tok_s": [
+        302.8,
+        289.3,
+        299.4
+       ]
+      }
+     }
+    }
+   },
+   "np16_kv4": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 16 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 13323,
+      "1": 13649
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 106.3,
+       "median_per_req_tok_s": 106.3,
+       "spread_pct": 10.8,
+       "ttft_p50": 0.183,
+       "reps_agg_tok_s": [
+        95.9,
+        106.3,
+        107.0
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 248.5,
+       "median_per_req_tok_s": 62.1,
+       "spread_pct": 1.0,
+       "ttft_p50": 0.607,
+       "reps_agg_tok_s": [
+        249.0,
+        246.5,
+        248.5
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 322.5,
+       "median_per_req_tok_s": 40.3,
+       "spread_pct": 1.3,
+       "ttft_p50": 1.158,
+       "reps_agg_tok_s": [
+        325.1,
+        322.5,
+        320.9
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 385.7,
+       "median_per_req_tok_s": 24.1,
+       "spread_pct": 5.5,
+       "ttft_p50": 2.568,
+       "reps_agg_tok_s": [
+        406.8,
+        385.1,
+        385.7
+       ]
+      }
+     }
+    }
+   },
+   "np16_kv4_1m": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 1048576 -np 16 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1,1",
+    "slots": {
+     "reps": 3,
+     "vram_peak_mb": {
+      "0": 18425,
+      "1": 18751
+     },
+     "per_slot": {
+      "1": {
+       "median_agg_tok_s": 103.4,
+       "median_per_req_tok_s": 103.4,
+       "spread_pct": 9.7,
+       "ttft_p50": 0.178,
+       "reps_agg_tok_s": [
+        94.2,
+        103.4,
+        104.0
+       ]
+      },
+      "4": {
+       "median_agg_tok_s": 238.8,
+       "median_per_req_tok_s": 59.7,
+       "spread_pct": 1.7,
+       "ttft_p50": 0.601,
+       "reps_agg_tok_s": [
+        238.8,
+        235.3,
+        239.3
+       ]
+      },
+      "8": {
+       "median_agg_tok_s": 308.2,
+       "median_per_req_tok_s": 38.5,
+       "spread_pct": 4.5,
+       "ttft_p50": 1.279,
+       "reps_agg_tok_s": [
+        317.5,
+        308.2,
+        303.6
+       ]
+      },
+      "16": {
+       "median_agg_tok_s": 375.6,
+       "median_per_req_tok_s": 23.5,
+       "spread_pct": 4.3,
+       "ttft_p50": 2.819,
+       "reps_agg_tok_s": [
+        388.9,
+        372.7,
+        375.6
+       ]
+      }
+     }
+    },
+    "ttft": {
+     "8192": {
+      "ttft_avg_s": 2.263,
+      "ttft_min_s": 2.029,
+      "ttft_max_s": 2.704,
+      "prompt_tokens": 8009,
+      "errors": []
+     },
+     "32768": {
+      "ttft_avg_s": 7.827,
+      "ttft_min_s": 7.7,
+      "ttft_max_s": 7.921,
+      "prompt_tokens": 31843,
+      "errors": []
+     },
+     "65536": {
+      "ttft_avg_s": 15.583,
+      "ttft_min_s": 15.311,
+      "ttft_max_s": 15.787,
+      "prompt_tokens": 63621,
+      "errors": []
+     }
+    }
+   },
+   "np4_lazyoff2": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 4 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt -ts 1,1",
+    "ttft": {
+     "8192": {
+      "ttft_avg_s": 2.553,
+      "ttft_min_s": 2.27,
+      "ttft_max_s": 2.953,
+      "prompt_tokens": 8009,
+      "errors": []
+     },
+     "32768": {
+      "ttft_avg_s": 8.869,
+      "ttft_min_s": 8.741,
+      "ttft_max_s": 9.08,
+      "prompt_tokens": 31843,
+      "errors": []
+     },
+     "65536": {
+      "ttft_avg_s": 18.043,
+      "ttft_min_s": 17.827,
+      "ttft_max_s": 18.191,
+      "prompt_tokens": 63621,
+      "errors": []
+     }
+    },
+    "cache_cold": {
+     "cold": [
+      {
+       "ttft_s": 7.456,
+       "total_s": 7.491,
+       "prompt_tokens": 25293,
+       "i": 0
+      }
+     ]
+    },
+    "cache_warm": {
+     "warm": [
+      {
+       "ttft_s": 1.038,
+       "total_s": 1.075,
+       "prompt_tokens": 25293,
+       "i": 0
+      }
+     ]
+    }
+   },
+   "np4_cachedisk": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 4 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --spec-type draft-mtp --spec-draft-n-max 3 --cache-prompt --cache-disk /srv/media/model-sweep/2027-01/out/3090-LCPPDUAL/cachedisk --cache-disk-max-size 4096 -ts 1,1",
+    "cache_cold": {
+     "cold": [
+      {
+       "ttft_s": 7.551,
+       "total_s": 7.585,
+       "prompt_tokens": 25293,
+       "i": 0
+      }
+     ]
+    },
+    "cache_disk": {
+     "disk": [
+      {
+       "ttft_s": 1.858,
+       "total_s": 1.89,
+       "prompt_tokens": 25293,
+       "i": 0
+      }
+     ]
+    }
+   },
+   "np16_smrow": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm row -c 262144 -np 16 -fa on --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt"
+   },
+   "np16_faoff": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 16 -fa off --cache-type-k q8_0 --cache-type-v q8_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1,1"
+   },
+   "gpu1x": {
+    "cmd": "CMD: /home/hermes/llama-130/build-130-cu135/bin/llama-server --host 127.0.0.1 --port 8410 -m /srv/media/models-dl/qwen4-q4km/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf --alias qwen4 --mmproj /srv/media/models-dl/qwen4-q4km/mmproj-BF16.gguf -mmdev none -b 4096 -ub 512 -ngl 99 -sm layer -c 262144 -np 8 -fa on --cache-type-k q4_0 --cache-type-v q4_0 --fit on --lazy-mode off --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 --presence-penalty 0.0 --repeat-penalty 1.0 --metrics --slots --cache-prompt -ts 1"
+   }
+  },
+  "mtp_acceptance_from_server_log": {
+   "np8_lazyoff (SPEC_N=3)": {
+    "tasks": 114,
+    "accepted": 12724,
+    "generated": 28447,
+    "accept_pct": 44.7,
+    "mean_len": 2.33
+   },
+   "np16_lazyoff (SPEC_N=3)": {
+    "tasks": 90,
+    "accepted": 12708,
+    "generated": 28226,
+    "accept_pct": 45.0,
+    "mean_len": 2.37
+   },
+   "np16_spec1 (SPEC_N=1)": {
+    "tasks": 87,
+    "accepted": 9188,
+    "generated": 12942,
+    "accept_pct": 71.0,
+    "mean_len": 1.72
+   },
+   "np16_spec0": "no drafter flags, no acceptance lines"
+  },
+  "walls": {
+   "np16_smrow": {
+    "cmd": "-sm row",
+    "log": "np16_smrow/server.log",
+    "error": "llama_model_load: error loading model: device CUDA0 does not support split buffers"
+   },
+   "np16_faoff": {
+    "cmd": "-fa off with --cache-type-k q8_0 --cache-type-v q8_0",
+    "log": "np16_faoff/server.log",
+    "error": "llama_init_from_model: quantized V cache requires flash_attn to be enabled"
+   },
+   "gpu1x": {
+    "cmd": "-ts 1, single card",
+    "log": "gpu1x/server.log",
+    "error": "failed to allocate CUDA0 buffer of size 377489920 (KV), cudaMalloc failed: out of memory; the 23.66 GB of weights leave no room"
+   }
+  },
+  "cache_disk": {
+   "dir": "cachedisk",
+   "note": "experimental --cache-disk, one cache file of 704 MB for the 25293-token prompt"
+  },
+  "context_split": "n_ctx per slot from the server log (kv_unified='false'): -c 262144 with -np 4 = 65536, -np 8 = 32768, -np 16 = 16384; -c 1048576 with -np 16 = 65536",
+  "load_time": "about 9-17 s to /health per launch (log lines in launch.log, weights mapped over NFS)"
+ },
+ "references": {
+  "D-15 (vLLM 0.36)": "185.0 / 421.9 / 627.1 agg tok/s at 1 / 4 / 8 slots",
+  "T-04 (vLLM, run notes s9-005)": "188.3 / 424.3 / 611.9 / 865.2 agg tok/s at 1 / 4 / 8 / 16 slots",
+  "quality of the same file": "KLD/top-1 for UD-Q4_K_M is not in the stand tables; rag20 baseline T-03 20/20 avg_fact 1.000; for reference INT6 KLD 0.041 / top-1 92 %, A-KF 0.072 / 90.0 %, AutoRound/A 0.088 / 88.9 %, B 0.131 / 85.4 % (other cards, other engine)"
+ },
+ "notes": "(1) The club recipe as is (--lazy-mode auto: the 11.5 GB n-gram table is read lazily over NFS) gives 19.1 / 40.6 / 64.1 / 98.4 at -np 4, 31-52 % spread, GPU 10-20 % busy; --lazy-mode off (table in RAM) is 5x faster (93.7 at c=1, 194.1 at c=16). (2) Embedded MTP hurts at -np 16: SPEC_N=3 gives 89.6 / 166.7 / 220.5 / 231.0 against 106.5 / 247.1 / 317.8 / 383.7 for SPEC_N=0, acceptance only 44.7-45.0 % (mean len 2.33-2.37); SPEC_N=1 is 101.8 / 208.8 / 262.8 / 299.4 at 71.0 % acceptance. (3) Best 16-slot configs: SPEC_N=0, -fa on, KV q8_0, -c 262144 -> 106.5 / 247.1 / 317.8 / 383.7 but 16k per slot (32k and 64k prompts get HTTP 400 exceed_context_size_error); -c 1048576 with KV q4_0 -> 16 slots of 65536, 103.4 / 238.8 / 308.2 / 375.6 and TTFT 2.26 / 7.83 / 15.58 s. (4) VRAM peak 14.1/14.4 GB for the q8_0 np16 SPEC_N=0 config, 13.3/13.6 GB for q4_0, 18.4/18.8 GB for -c 1048576 q4_0. (5) Vision with mmproj BF16 and -mmdev none: 4/12 (33.3 %), the 8-photo subset 4/8 (50.0 %), TTFT 9.52 s (CPU encoder). (6) --cache-prompt: cold 25293 tokens 7.456 s, warm 1.038 s; --cache-disk across a server restart 7.551 -> 1.858 s. (7) The run report did not take KLD, 8-pack or rag20 for this engine; photo acceptance (33.3 %) is the only quality figure measured here."
+}
