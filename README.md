@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **21** - 3 positive, 16 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **22** - 3 positive, 17 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -44,6 +44,7 @@ Closed experiments: **21** - 3 positive, 16 mixed, 1 negative, 1 with no measura
 | [3090D-19](results/3090D-19.md) | Qwen4-35B-A3B A (INT4-DenseINT8) on QEngine 2.7.3 (two 3090s): 187/425/625/782 agg tok/s, 8-pack 114/150, best vision 8/12 photos | **Mixed.** The original A checkpoint is superseded by A-KF: equal or better on every measured axis except vision photos (8/12 against 6/12), where it leads among five weak results; it is the slowest at slots and TTFT and 8-pack stays at 114/150. |
 | [3090D-20](results/3090D-20.md) | Qwen4-35B-A3B B (INT4-DenseINT4) on QEngine 2.7.3 (two 3090s): fastest c=1 (342/542 nar/code) and 693 at 8 slots, but 8-pack 112/150 | **Mixed.** B buys at most +6 to +9 % single-stream decode and a slightly bigger KV pool with the lowest quality proxies of the five (8-pack 112/150, Russian judge 3.33, 16 slots worse than A-KF), so it is not worth it for a quality-first deployment. |
 | [3090D-21](results/3090D-21.md) | Qwen4-35B-A3B on vLLM 0.36.0 with merged Russian LoRA, NVFP4 KV and a 16384-token batch: 177/432/643/895 agg tok/s, TTFT 1.33/5.39/11.03 s, Russian judge 5.00, 8-pack 68/75 thinking on | **Mixed.** On two 3090s vLLM 0.36.0 gets both speed and Russian prose from one config once the ru-fix LoRA is merged into lm_head instead of run as a runtime adapter (runtime LoRA cost 20-22 % at c=1) and max-num-batched-tokens is raised to 16384: Russian judge 5.00 with 0 formal defects, code 5.00 (8/9 unit tests, one FAIL is the ambiguous intervals wording), 8-pack 68/75 thinking on, 176.7/431.5/642.5/894.6 agg tok/s at 1/4/8/16 slots; it still trails QEngine A-KF by 4-13 % at 1-8 slots and by 26-41 % on TTFT 8k/32k/64k. |
+| [3090D-22](results/3090D-22.md) | Qwen4-35B-A3B on vLLM 0.36.0 over pipeline parallel (PP=2, no P2P) on two 3090s: 167/363/735/1180 agg tok/s at 1/4/8/16 slots, TTFT 0.90/2.65/4.63 s, prefill 9630/14871 tok/s; club bench decode 193/235; HumanEval+ 29-30/30, LiveCodeBench v6 14-17/30 | **Mixed.** On two RTX 3090s without P2P, pipeline-parallel vLLM 0.36.0 (PP=2, MTP n=2, NVFP4 KV, merged ru-fix lm_head, BATCH=16384) removes the per-layer host all-reduce of TP=2: prefill 9630/14871 tok/s against 5677/5426 (TTFT 64k 4.63 s against 11.03 s), 8/16 slots 735/1180 against 643/895, at the cost of single-stream decode 193.3/234.5 against 204.0/255.6 (club bench.sh) and 4 slots 362.5 against 431.5; KV pool 1,065,587 tokens (2.27x at 470k). In the club's own bench.sh our vLLM 193-204/235-256 sits at or above the club's vLLM dual-3090 row (191.46/212.99, NVLink NV4, custom AR on, MTP n=1, 290 W); the club's QEngine 418.85/611.94 (docs/engines/QENGINE.md, dual D3 + DFlash2) is a different engine with DFlash2 (accept 2.5-5.1) and D3, not reachable here (P2P refused in the VM). Code packs (club scenarios, club verifier, no Docker): HumanEval+ 29/30 off and 30/30 on, LiveCodeBench v6 14/30 off and 17/30 on. |
 
 ## Method in one paragraph
 
