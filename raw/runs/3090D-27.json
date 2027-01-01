@@ -1,0 +1,376 @@
+{
+ "id": "3090D-27",
+ "task": "best Qwen4 quant for a 500k context on 2x3090 (TP=2) in vLLM 0.36.0",
+ "model": {
+  "weights": "/var/lib/ollama/bench-qwen4-vllm",
+  "quant": "Qwen4-35B-A3B W4A16 local checkpoint (38 GB, compressed-tensors int4 + uint4) for vLLM 0.36",
+  "drafter": "MTP n=2 (speculative_config method mtp, index_share_for_mtp_iteration true)",
+  "lora": "ru-fix rank 1 enabled"
+ },
+ "engine": {
+  "name": "vLLM",
+  "version": "0.36.0",
+  "venv": "/home/hermes/venv-vllm36",
+  "torch_cuda": "torch 2.14.0+cu130, CUDA 13.5.1 as recorded in 3090D-21/23 for the same venv; not re-read in this run",
+  "server_flags": "--served-model-name qwen4 --trust-remote-code --hf-overrides '{\"architectures\":[\"Qwen4MoeForConditionalGeneration\"],\"model_type\":\"qwen4_exp\"}' --tensor-parallel-size 2 --max-model-len 500000 --gpu-memory-utilization 0.93 --kv-offloading-size 32 --max-num-seqs 16 --max-num-batched-tokens 4096 --limit-mm-per-prompt '{\"image\":1,\"video\":0}' --engram-config.disk_offload false --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true}' --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --kv-cache-dtype nvfp4 --port 8303 --host 127.0.0.1 --enable-lora --max-lora-rank 1 --lora-modules ru-fix=/home/hermes/qwen4-ru-lora-peft",
+  "env": {
+   "CUDA_HOME": "/home/hermes/venv-vllm36/lib/python3.12/site-packages/nvidia/cu13",
+   "VLLM_USE_FLASHINFER_SAMPLER": "0",
+   "VLLM_CACHE_ROOT": "/home/hermes/engine-cache/qwen4-vllm36-nvfp4kv",
+   "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+   "NCCL_P2P_DISABLE": "1",
+   "OMP_NUM_THREADS": "1",
+   "VLLM_NO_USAGE_STATS": "1",
+   "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB": "128"
+  },
+  "server_ready": "17:02:13 on 2026-12-31, idle VRAM 21147 MiB on each card; stopped 17:03:54, 0 MiB after",
+  "vram_at_start": "0 MiB on both cards before the start (run.log nvidia-smi line)"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "not recorded in the run logs; 620.85.02 on the host in cards 3090D-17/21/23 for the same period",
+  "gpu_unlock": "2.0.0 active",
+  "power_limit_w": 320
+ },
+ "commands": [
+  "bash scripts/3090D-QUANT.sh   # stops qwen4-vllm, qwen4-shim, ollama; serves W4A16 with --max-model-len 500000",
+  "python3 $S/parse_kv_t03.py --log $D/server.log --out $D/kv.json --kv-dtype nvfp4 --max-model-len 500000 --vram-idle $IDLE",
+  "python3 $S/prefill_ttft.py --url http://127.0.0.1:8303 --model qwen4 --sizes 8192,32768,65536 --gen 16 --out $D",
+  "SWEEP_OUT=$D SWEEP_PORT=8303 SWEEP_SLOTS=1,4,8,16 python3 $S/bench_d14_16.py   # n=2",
+  "python3 $S/harness_rag20.py --url http://127.0.0.1:8303 --model qwen4 --out $D/quality.jsonl --max-tokens 768 --timeout 1200",
+  "# walls: vllm serve /srv/media/models-dl/nefon-qwen4-exl3-4bpw ... > walls/exl3_nefon.log ; vllm serve /srv/media/models-dl/qwen4-q4km/Qwen4-35B-A3B-Q4_K_M.gguf ... > walls/gguf_q4km.log"
+ ],
+ "source": "D:/work/sweep-2027-01/out/3090D-QUANT/{report.md,run.log,nohup.log,w4a16-m500000/{d14_results.json,kv.json,prefill_results.json,prefill.log,quality.jsonl,quality.log,bench.log,server.log,vram.samples},walls/{exl3_nefon.log,gguf_q4km.log}}; script scripts/3090D-QUANT.sh; run notes D:/work/dnevnik/ai-team/s9-009-best-quant-2x3090.md, s9-007-quant-500k.md",
+ "measured": {
+  "w4a16_m500000": {
+   "slots": {
+    "port": 8303,
+    "slots": {
+     "1": {
+      "reps": [
+       {
+        "wall_s": 1.48,
+        "out_tokens": 256,
+        "agg_tok_s": 172.7,
+        "per_req_tok_s": 172.7,
+        "ttft_p50": 0.12,
+        "ttft_p95": 0.12
+       },
+       {
+        "wall_s": 1.45,
+        "out_tokens": 256,
+        "agg_tok_s": 176.5,
+        "per_req_tok_s": 176.5,
+        "ttft_p50": 0.092,
+        "ttft_p95": 0.092
+       }
+      ],
+      "best": {
+       "wall_s": 1.45,
+       "out_tokens": 256,
+       "agg_tok_s": 176.5,
+       "per_req_tok_s": 176.5,
+       "ttft_p50": 0.092,
+       "ttft_p95": 0.092
+      },
+      "spread_pct": 2.2
+     },
+     "4": {
+      "reps": [
+       {
+        "wall_s": 2.58,
+        "out_tokens": 1024,
+        "agg_tok_s": 396.9,
+        "per_req_tok_s": 99.2,
+        "ttft_p50": 0.44,
+        "ttft_p95": 0.442
+       },
+       {
+        "wall_s": 2.54,
+        "out_tokens": 1024,
+        "agg_tok_s": 402.7,
+        "per_req_tok_s": 100.7,
+        "ttft_p50": 0.459,
+        "ttft_p95": 0.459
+       }
+      ],
+      "best": {
+       "wall_s": 2.54,
+       "out_tokens": 1024,
+       "agg_tok_s": 402.7,
+       "per_req_tok_s": 100.7,
+       "ttft_p50": 0.459,
+       "ttft_p95": 0.459
+      },
+      "spread_pct": 1.4
+     },
+     "8": {
+      "reps": [
+       {
+        "wall_s": 3.61,
+        "out_tokens": 2048,
+        "agg_tok_s": 567.5,
+        "per_req_tok_s": 70.9,
+        "ttft_p50": 0.495,
+        "ttft_p95": 0.498
+       },
+       {
+        "wall_s": 3.73,
+        "out_tokens": 2048,
+        "agg_tok_s": 548.8,
+        "per_req_tok_s": 68.6,
+        "ttft_p50": 0.576,
+        "ttft_p95": 0.581
+       }
+      ],
+      "best": {
+       "wall_s": 3.61,
+       "out_tokens": 2048,
+       "agg_tok_s": 567.5,
+       "per_req_tok_s": 70.9,
+       "ttft_p50": 0.495,
+       "ttft_p95": 0.498
+      },
+      "spread_pct": 3.3
+     },
+     "16": {
+      "reps": [
+       {
+        "wall_s": 5.03,
+        "out_tokens": 4096,
+        "agg_tok_s": 814.2,
+        "per_req_tok_s": 50.9,
+        "ttft_p50": 0.517,
+        "ttft_p95": 0.523
+       },
+       {
+        "wall_s": 4.88,
+        "out_tokens": 4096,
+        "agg_tok_s": 839.9,
+        "per_req_tok_s": 52.5,
+        "ttft_p50": 0.459,
+        "ttft_p95": 0.466
+       }
+      ],
+      "best": {
+       "wall_s": 4.88,
+       "out_tokens": 4096,
+       "agg_tok_s": 839.9,
+       "per_req_tok_s": 52.5,
+       "ttft_p50": 0.459,
+       "ttft_p95": 0.466
+      },
+      "spread_pct": 3.1
+     }
+    }
+   },
+   "prefill": {
+    "sizes": {
+     "8192": {
+      "runs": [
+       {
+        "ttft_s": 1.66,
+        "total_s": 1.79,
+        "gen_tokens": 8,
+        "prompt_tokens": 8153
+       },
+       {
+        "ttft_s": 1.762,
+        "total_s": 1.86,
+        "gen_tokens": 7,
+        "prompt_tokens": 8572
+       }
+      ],
+      "ttft_avg_s": 1.711,
+      "prompt_tokens": 8572,
+      "error": null
+     },
+     "32768": {
+      "runs": [
+       {
+        "ttft_s": 6.744,
+        "total_s": 6.88,
+        "gen_tokens": 10,
+        "prompt_tokens": 32742
+       },
+       {
+        "ttft_s": 6.811,
+        "total_s": 6.96,
+        "gen_tokens": 10,
+        "prompt_tokens": 33027
+       }
+      ],
+      "ttft_avg_s": 6.777,
+      "prompt_tokens": 33027,
+      "error": null
+     },
+     "65536": {
+      "runs": [
+       {
+        "ttft_s": 13.656,
+        "total_s": 13.78,
+        "gen_tokens": 7,
+        "prompt_tokens": 65936
+       },
+       {
+        "ttft_s": 13.683,
+        "total_s": 13.8,
+        "gen_tokens": 7,
+        "prompt_tokens": 66071
+       }
+      ],
+      "ttft_avg_s": 13.669,
+      "prompt_tokens": 66071,
+      "error": null
+     }
+    },
+    "warm_prefix": {
+     "cold": {
+      "ttft_s": 6.8,
+      "total_s": 6.92,
+      "gen_tokens": 8
+     },
+     "warm": {
+      "ttft_s": 0.346,
+      "total_s": 0.42,
+      "gen_tokens": 7
+     }
+    }
+   },
+   "kv": {
+    "kv_dtype": "nvfp4",
+    "max_model_len": 500000,
+    "server_log": "/srv/media/model-sweep/2027-01/out/3090D-QUANT/w4a16-m500000/server.log",
+    "gpu_kv_tokens": 1775862,
+    "max_concurrency_reported_for_tokens": 500000,
+    "max_concurrency_reported": 3.55,
+    "block_size": 2176,
+    "gpu_kv_blocks": 927,
+    "gpu_kv_gib": 7.28,
+    "available_kv_memory_gib": 9.43,
+    "cpu_offload_mmaps": [
+     {
+      "path": "/dev/shm/vllm_offload_96a3619a-44ce-426a-a08e-e0dccc1c6442_0.mmap",
+      "size": 17.18,
+      "unit": "GB"
+     },
+     {
+      "path": "/dev/shm/vllm_offload_96a3619a-44ce-426a-a08e-e0dccc1c6442_1.mmap",
+      "size": 17.18,
+      "unit": "GB"
+     }
+    ],
+    "cpu_offload_row_bytes": 8425472,
+    "cpu_offload_slot_bytes": 8425472,
+    "cpu_offload_total_gb": 34.36,
+    "cpu_kv_blocks_est_per_rank": 2039,
+    "cpu_kv_tokens_est_per_rank": 4436864,
+    "vram_idle_mb": {
+     "0": 21147,
+     "1": 21147
+    },
+    "vram_peak_mb": {
+     "0": 21803,
+     "1": 21803
+    },
+    "vram_now_mb": {
+     "0": 21803,
+     "1": 21803
+    },
+    "vram_headroom_mb": {
+     "0": 2773,
+     "1": 2773
+    }
+   },
+   "vram": {
+    "idle_mb": {
+     "0": 21147,
+     "1": 21147
+    },
+    "peak_mb": {
+     "0": 21803,
+     "1": 21803
+    },
+    "headroom_mb": {
+     "0": 2773,
+     "1": 2773
+    }
+   },
+   "quality": {
+    "n": 20,
+    "facts_ok": 20,
+    "avg_fact_ratio": 1.0,
+    "avg_words": 31.9,
+    "avg_repeat": 0.003,
+    "file": "quality.jsonl"
+   },
+   "mtp": {
+    "specdecoding_last_blocks": [
+     {
+      "mean_acceptance_length": 2.19,
+      "avg_draft_acceptance_pct": 59.4,
+      "accepted": 3678,
+      "drafted": 6190
+     },
+     {
+      "mean_acceptance_length": 2.22,
+      "avg_draft_acceptance_pct": 61.1,
+      "accepted": 2287,
+      "drafted": 3744
+     }
+    ],
+    "note": "last two SpecDecoding metrics blocks of server.log, covering the 8- and 16-slot benches; the run report summarises them as mean accepted length 2.19-2.22 and acceptance 59.4-61.1 %"
+   }
+  },
+  "walls": [
+   {
+    "quant": "nefon-qwen4-exl3-4bpw (29 GB, EXL3 4.08 bpw)",
+    "log": "walls/exl3_nefon.log",
+    "result": "vLLM 0.36 rejects the checkpoint: ValidationError for ModelConfig, Unknown quantization method: exl3; the nefon own engine build failed separately (BUILD_RC=2, json.hpp) per the run report"
+   },
+   {
+    "quant": "Q4_K_M GGUF, one file (35 GB)",
+    "log": "walls/gguf_q4km.log",
+    "result": "vLLM 0.36 rejects the path: Invalid repository ID or local directory specified (no config.json, no tokenizer)"
+   },
+   {
+    "quant": "UD-Q4_K_XL GGUF, 2 shards (35 GB)",
+    "log": "not kept separately",
+    "result": "not loadable in vLLM: no config.json and no tokenizer, multi-volume GGUF not accepted (per run report)"
+   },
+   {
+    "quant": "UD-Q3_K_XL (29 GB)",
+    "log": "not kept separately",
+    "result": "same wall as above (per run report)"
+   },
+   {
+    "quant": "UD-IQ3_XXS (27 GB)",
+    "log": "not kept separately",
+    "result": "same wall as above (per run report)"
+   },
+   {
+    "quant": "GSQ-RCO IQ3_XXS (35 GB)",
+    "log": "not kept separately",
+    "result": "same wall as above (per run report)"
+   },
+   {
+    "quant": "UD-IQ2_XXS (23 GB)",
+    "log": "not kept separately",
+    "result": "same wall as above (per run report)"
+   },
+   {
+    "quant": "FP8 / W8A8 / NVFP4 / W4A8",
+    "log": null,
+    "result": "no local converter output for vLLM 0.36; W8A8 does not fit 500k by the scout estimate (under 1 GiB margin, no 16 slots); NVFP4 and W4A8 are not for SM86 (per run report)"
+   }
+  ]
+ },
+ "references": {
+  "3090D-15": "D-15 at 470k: 185.0 / 421.9 / 627.1 agg tok/s at 1 / 4 / 8 slots",
+  "T-01 n=2": "188.2 / 421.9 / 634.6 agg tok/s at 1 / 4 / 8 slots (out/3090D-T01, run notes s8-001)",
+  "T-04 best at mlen 98304": "188.3 / 424.3 / 611.9 / 865.2 agg tok/s at 1 / 4 / 8 / 16 slots; TTFT 1.87 / 6.675 / 13.372 s (T-03) - run notes s9-005/s9-007",
+  "peaks": "21803 MiB per card is the same peak as in T-03/T-04 at 131072 and 98304"
+ },
+ "notes": "W4A16 is the only local quant that starts in vLLM 0.36 at a 500k context. KV NVFP4 fits 1,775,862 tokens: 927 blocks x 2176 tokens, 7.28 GiB per rank, 9.43 GiB available, 3.55 full 500k contexts. Slots 176.5 / 402.7 / 567.5 / 839.9 (spread 2.2 / 1.4 / 3.3 / 3.1 %), i.e. -4.6 / -4.5 / -9.5 % against D-15 (470k) and -6.3 / -5.1 / -7.3 / -2.9 % against T-04 (98304); peak VRAM is identical (21803 MiB), no HW slowdown at 320 W, so the run report attributes the drop to the session, not to 500k. Prefill 8572 tokens 1.711 s, 33027 tokens 6.777 s, 66071 tokens 13.669 s; warm 32k prefix 0.346 s against 6.80 s cold. Sixteen slots of 500k would not fit; 16 slots on short prompts work (839.9 agg tok/s)."
+}
