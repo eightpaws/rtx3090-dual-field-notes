@@ -172,5 +172,11 @@
     "title": "Qwen4-35B-A3B KF-RU-1M-TP: QEngine 2.7.3 recipe for two 3090s without NVLink - 8-pack 132-140, judge 4.89, 1M context, 382/637 nar/code, TTFT 0.82/2.89/5.88 s, 64 s cold start; better quality than the club recipe, nar and prefill bounded by PCIe 3.0",
     "result_type": "mixed",
     "verdict": "On two 3090s without NVLink this is the recipe to keep: `qwen4-kf-ru-1m-tp` beats the club Qwen4 recipe on quality (8-pack off +24 points, judge at the vLLM level, 1M context where the club slug defaults to 262k), matches or beats it on code speed, and is reproducible from public A-KF + a 0.5 MB lm_head LoRA (ru-fix optional). Narrative and prefill trail the club figures because their reference rig has an NVLink bridge and 390 W while this pair is PCIe 3.0 x16 (P2P 13.1 GB/s): D3, their long-prompt path, was measured here at 7.2k tok/s prefill against 11.3k for TP, hence `--split tp`. Power: keep 320 W; neither 370 W nor 270 W changes decoded speed materially."
+  },
+  {
+    "id": "3090D-30",
+    "title": "Extended quality suite for qwen4-kf-ru-1m-tp: 20 realistic tasks in English prose, Russian prose and modern code - code 8/8 pass (judge 4.8-4.9), Russian prose 6/6 with thinking on, English prose 4-5/6; thinking-on needs max_tokens 2500+",
+    "result_type": "mixed",
+    "verdict": "Trust the recipe for modern code and for Russian professional text; use thinking on for final answers and give it the token budget above. Do not use it to hit strict word limits without a length check in the prompt or a follow-up. No hardware or config change is needed for this suite."
   }
 ]

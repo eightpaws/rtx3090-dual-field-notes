@@ -1,0 +1,1075 @@
+{
+ "id": "3090D-30",
+ "recipe": "qwen4-kf-ru-1m-tp (3090D-29)",
+ "tasks": "20 realistic tasks: 6 English prose, 6 Russian prose, 8 modern code (Python 3.12 httpx async + pytest, React 19 TSX hook, Go 1.22 worker pool, Rust tokio timeout, PostgreSQL 16 window query, Kubernetes Deployment/Service/HPA, multi-stage uv Dockerfile, GitHub Actions uv CI)",
+ "settings": {
+  "temperature": 0,
+  "concurrency": 6,
+  "off": {
+   "enable_thinking": false,
+   "max_tokens": "1200 prose / 1800 code"
+  },
+  "on": {
+   "enable_thinking": true,
+   "reasoning_effort": "low",
+   "max_tokens": "2500 prose / 4500 code"
+  },
+  "first_on_pass_at_1200_1800": "2/8 code truncated at cap, 1/20 prose empty content; all 20 complete at 2500/4500"
+ },
+ "judge": "qwen2.5:14b-instruct-q4_K_M on RTX 4060 Ti, blind rubric 1-5, mechanical facts supplied",
+ "summary": {
+  "off_en_prose": {
+   "n": 6,
+   "means": [
+    4.17,
+    5.0,
+    4.83
+   ],
+   "all_ge_4": 4,
+   "mech_issue_tasks": 3
+  },
+  "off_ru_prose": {
+   "n": 6,
+   "means": [
+    3.67,
+    4.83,
+    4.17
+   ],
+   "all_ge_4": 4,
+   "mech_issue_tasks": 5
+  },
+  "off_code": {
+   "n": 8,
+   "means": [
+    4.88,
+    5.0,
+    4.75
+   ],
+   "all_ge_4": 8,
+   "mech_issue_tasks": 0
+  },
+  "off_ALL": {
+   "n": 20,
+   "means": [
+    4.3,
+    4.95,
+    4.6
+   ],
+   "all_ge_4": 16,
+   "mech_issue_tasks": 8
+  },
+  "on_en_prose": {
+   "n": 6,
+   "means": [
+    4.33,
+    4.83,
+    4.83
+   ],
+   "all_ge_4": 5,
+   "mech_issue_tasks": 3
+  },
+  "on_ru_prose": {
+   "n": 6,
+   "means": [
+    4.5,
+    4.83,
+    4.67
+   ],
+   "all_ge_4": 6,
+   "mech_issue_tasks": 2
+  },
+  "on_code": {
+   "n": 8,
+   "means": [
+    4.88,
+    5.0,
+    4.88
+   ],
+   "all_ge_4": 8,
+   "mech_issue_tasks": 0
+  },
+  "on_ALL": {
+   "n": 20,
+   "means": [
+    4.6,
+    4.9,
+    4.8
+   ],
+   "all_ge_4": 19,
+   "mech_issue_tasks": 5
+  }
+ },
+ "io_during_run": {
+  "off": {
+   "read_bytes_delta": 0,
+   "rchar_delta": 71952,
+   "wall_s": 10.1
+  },
+  "on": {
+   "read_bytes_delta": 0,
+   "rchar_delta": 140650,
+   "wall_s": 21.3
+  },
+  "experts": "10496 routed in VRAM, 0 host, 0 disk",
+  "host_ram": "ngram INT8 20.8 GB pinned, verify-head rows 0.51 GB, prefixes, archive 24 GB",
+  "kv": "VRAM"
+ },
+ "rows": [
+  {
+   "mode": "off",
+   "id": "en1",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 3,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Exceeds word count, otherwise good"
+   },
+   "facts": {
+    "words": 522,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 522 outside 350-450"
+    ]
+   },
+   "wall_s": 4.87,
+   "completion_tokens": 660,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "en2",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Meets all criteria, professional and friendly."
+   },
+   "facts": {
+    "words": 159,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 1.59,
+   "completion_tokens": 196,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "en3",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 3,
+    "language": 5,
+    "usefulness": 4,
+    "comment": "Outside word count range, minor omissions"
+   },
+   "facts": {
+    "words": 312,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 312 outside 200-300"
+    ]
+   },
+   "wall_s": 3.45,
+   "completion_tokens": 511,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "en4",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Meets all criteria, clear, professional."
+   },
+   "facts": {
+    "words": 128,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 1.71,
+   "completion_tokens": 199,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "en5",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Slightly off task, word count issues"
+   },
+   "facts": {
+    "words": 67,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 67 outside 90-200"
+    ]
+   },
+   "wall_s": 0.92,
+   "completion_tokens": 94,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "en6",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Meets all criteria, professional quality"
+   },
+   "facts": {
+    "words": 231,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 2.49,
+   "completion_tokens": 332,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru1",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 3,
+    "language": 5,
+    "usefulness": 4,
+    "comment": "Слишком коротко, без канцелярита, предложение скидки есть"
+   },
+   "facts": {
+    "words": 110,
+    "within_range": false,
+    "latin_tokens": [],
+    "issues": [
+     "word count 110 outside 120-160"
+    ]
+   },
+   "wall_s": 2.04,
+   "completion_tokens": 217,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru2",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 4,
+    "comment": "Слова вне диапазона, но текст качественный"
+   },
+   "facts": {
+    "words": 146,
+    "within_range": false,
+    "latin_tokens": [],
+    "issues": [
+     "word count 146 outside 150-220"
+    ]
+   },
+   "wall_s": 2.8,
+   "completion_tokens": 288,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru3",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 2,
+    "language": 5,
+    "usefulness": 3,
+    "comment": "Too short, includes generic apologies"
+   },
+   "facts": {
+    "words": 36,
+    "within_range": false,
+    "latin_tokens": [],
+    "issues": [
+     "word count 36 outside 60-100"
+    ]
+   },
+   "wall_s": 0.63,
+   "completion_tokens": 71,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru4",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 4,
+    "usefulness": 4,
+    "comment": "Использует KV-кэш, но есть латинские токены и немного длинно."
+   },
+   "facts": {
+    "words": 219,
+    "within_range": true,
+    "latin_tokens": [
+     "KV-",
+     "KV-",
+     "KV-",
+     "KV-",
+     "KV-"
+    ],
+    "issues": [
+     "latin tokens: ['KV-', 'KV-', 'KV-', 'KV-', 'KV-']"
+    ]
+   },
+   "wall_s": 3.65,
+   "completion_tokens": 384,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru5",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Perfect fit, natural Russian, professional quality."
+   },
+   "facts": {
+    "words": 112,
+    "within_range": true,
+    "latin_tokens": [],
+    "issues": []
+   },
+   "wall_s": 2.23,
+   "completion_tokens": 250,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ru6",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Outside word count range, includes WMS"
+   },
+   "facts": {
+    "words": 222,
+    "within_range": false,
+    "latin_tokens": [
+     "WMS"
+    ],
+    "issues": [
+     "word count 222 outside 90-220",
+     "latin tokens: ['WMS']"
+    ]
+   },
+   "wall_s": 4.19,
+   "completion_tokens": 452,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "py1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 4,
+    "comment": "Excellent, but reduce monkey-patching."
+   },
+   "facts": {
+    "block_lang": "python",
+    "block_lines": 130,
+    "py_compile": "PASS",
+    "has_httpx.AsyncClient": true,
+    "has_MockTransport": true,
+    "has_FetchError": true,
+    "has_backoff": true,
+    "has_pytest": true,
+    "issues": []
+   },
+   "wall_s": 5.08,
+   "completion_tokens": 1064,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "ts1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation with all best practices."
+   },
+   "facts": {
+    "block_lang": "tsx",
+    "block_lines": 83,
+    "has_useDebouncedValue": true,
+    "has_useEffect": true,
+    "has_setTimeout": true,
+    "has_clearTimeout": true,
+    "has_AbortController": false,
+    "has_useState": true,
+    "issues": []
+   },
+   "wall_s": 4.65,
+   "completion_tokens": 789,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "go1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation, idiomatic, clear."
+   },
+   "facts": {
+    "block_lang": "go",
+    "block_lines": 80,
+    "has_context.Context": true,
+    "has_sync.WaitGroup": true,
+    "has_range jobs": false,
+    "has_chan": true,
+    "issues": []
+   },
+   "wall_s": 4.0,
+   "completion_tokens": 695,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "rs1",
+   "category": "code",
+   "scores": {
+    "correctness": 4,
+    "modern_idiom": 5,
+    "clarity": 4,
+    "comment": "Missing timeout for individual tasks, slightly verbose"
+   },
+   "facts": {
+    "block_lang": "rust",
+    "block_lines": 34,
+    "has_tokio::spawn": true,
+    "has_tokio::time::timeout": false,
+    "has_Result": true,
+    "issues": []
+   },
+   "wall_s": 1.98,
+   "completion_tokens": 366,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "sql1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation, clear, idiomatic SQL."
+   },
+   "facts": {
+    "block_lang": "sql",
+    "block_lines": 32,
+    "has_window": true,
+    "has_partition": true,
+    "has_date_trunc": true,
+    "has_sum_window": true,
+    "issues": []
+   },
+   "wall_s": 2.99,
+   "completion_tokens": 510,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "k8s1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation, no issues."
+   },
+   "facts": {
+    "block_lang": "yaml",
+    "block_lines": 105,
+    "yaml_docs": 3,
+    "kinds": [
+     "Deployment",
+     "Service",
+     "HorizontalPodAutoscaler"
+    ],
+    "has_3_kinds": true,
+    "has_nonroot": true,
+    "has_probes": true,
+    "has_hpa_v2": true,
+    "has_cpu70": true,
+    "issues": []
+   },
+   "wall_s": 3.0,
+   "completion_tokens": 649,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "dock1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect Dockerfile for FastAPI with uv"
+   },
+   "facts": {
+    "block_lang": "dockerfile",
+    "block_lines": 68,
+    "from_count": 2,
+    "has_user": true,
+    "has_healthcheck": true,
+    "has_uv": true,
+    "has_slim": true,
+    "issues": []
+   },
+   "wall_s": 2.94,
+   "completion_tokens": 614,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "off",
+   "id": "gh1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfectly meets all requirements."
+   },
+   "facts": {
+    "block_lang": "yaml",
+    "block_lines": 33,
+    "yaml_docs": 1,
+    "has_pull_request": true,
+    "has_py312": true,
+    "has_ruff_mypy_pytest": true,
+    "has_uv": true,
+    "issues": []
+   },
+   "wall_s": 0.97,
+   "completion_tokens": 189,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en1",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 3,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Slightly off word count, otherwise good"
+   },
+   "facts": {
+    "words": 462,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 462 outside 350-450"
+    ]
+   },
+   "wall_s": 5.24,
+   "completion_tokens": 722,
+   "reasoning_chars": 570,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en2",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Slightly exceeds word count, otherwise perfect"
+   },
+   "facts": {
+    "words": 161,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 161 outside 120-160"
+    ]
+   },
+   "wall_s": 2.28,
+   "completion_tokens": 435,
+   "reasoning_chars": 1005,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en3",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Meets all criteria, clear, professional."
+   },
+   "facts": {
+    "words": 253,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 4.04,
+   "completion_tokens": 641,
+   "reasoning_chars": 679,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en4",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Meets all criteria, clear, professional."
+   },
+   "facts": {
+    "words": 118,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 1.81,
+   "completion_tokens": 267,
+   "reasoning_chars": 216,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en5",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 4,
+    "comment": "Slightly off task, minor improvements needed"
+   },
+   "facts": {
+    "words": 86,
+    "within_range": false,
+    "cyrillic_tokens": 0,
+    "issues": [
+     "word count 86 outside 90-200"
+    ]
+   },
+   "wall_s": 1.39,
+   "completion_tokens": 231,
+   "reasoning_chars": 423,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "en6",
+   "category": "en_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 4,
+    "usefulness": 5,
+    "comment": "Minor grammatical issues, otherwise excellent."
+   },
+   "facts": {
+    "words": 201,
+    "within_range": true,
+    "cyrillic_tokens": 0,
+    "issues": []
+   },
+   "wall_s": 2.51,
+   "completion_tokens": 378,
+   "reasoning_chars": 283,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru1",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Идеально соответствует заданию"
+   },
+   "facts": {
+    "words": 137,
+    "within_range": true,
+    "latin_tokens": [],
+    "issues": []
+   },
+   "wall_s": 5.4,
+   "completion_tokens": 907,
+   "reasoning_chars": 2098,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru2",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Perfect fit, natural Russian, professional quality"
+   },
+   "facts": {
+    "words": 164,
+    "within_range": true,
+    "latin_tokens": [],
+    "issues": []
+   },
+   "wall_s": 7.65,
+   "completion_tokens": 972,
+   "reasoning_chars": 2069,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru3",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 4,
+    "comment": "Slightly exceeds word count, addresses delay professionally"
+   },
+   "facts": {
+    "words": 78,
+    "within_range": true,
+    "latin_tokens": [],
+    "issues": []
+   },
+   "wall_s": 5.33,
+   "completion_tokens": 875,
+   "reasoning_chars": 1918,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru4",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 4,
+    "usefulness": 4,
+    "comment": "Слабо объясняет KV-кэш, многословно"
+   },
+   "facts": {
+    "words": 220,
+    "within_range": true,
+    "latin_tokens": [
+     "KV-",
+     "KV-",
+     "KV-"
+    ],
+    "issues": [
+     "latin tokens: ['KV-', 'KV-', 'KV-']"
+    ]
+   },
+   "wall_s": 8.37,
+   "completion_tokens": 1156,
+   "reasoning_chars": 2845,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru5",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 5,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Perfect fit, natural Russian, professional quality"
+   },
+   "facts": {
+    "words": 137,
+    "within_range": true,
+    "latin_tokens": [],
+    "issues": []
+   },
+   "wall_s": 11.91,
+   "completion_tokens": 1866,
+   "reasoning_chars": 4345,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ru6",
+   "category": "ru_prose",
+   "scores": {
+    "task_fit": 4,
+    "language": 5,
+    "usefulness": 5,
+    "comment": "Outside word count range, otherwise good"
+   },
+   "facts": {
+    "words": 222,
+    "within_range": false,
+    "latin_tokens": [],
+    "issues": [
+     "word count 222 outside 90-220"
+    ]
+   },
+   "wall_s": 4.57,
+   "completion_tokens": 585,
+   "reasoning_chars": 558,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "py1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation and tests."
+   },
+   "facts": {
+    "block_lang": "python",
+    "block_lines": 138,
+    "py_compile": "PASS",
+    "has_httpx.AsyncClient": true,
+    "has_MockTransport": true,
+    "has_FetchError": true,
+    "has_backoff": true,
+    "has_pytest": true,
+    "issues": []
+   },
+   "wall_s": 14.46,
+   "completion_tokens": 3667,
+   "reasoning_chars": 9869,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "ts1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation."
+   },
+   "facts": {
+    "block_lang": "tsx",
+    "block_lines": 148,
+    "has_useDebouncedValue": true,
+    "has_useEffect": true,
+    "has_setTimeout": true,
+    "has_clearTimeout": true,
+    "has_AbortController": false,
+    "has_useState": true,
+    "issues": []
+   },
+   "wall_s": 6.04,
+   "completion_tokens": 1218,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "go1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation, idiomatic, clean."
+   },
+   "facts": {
+    "block_lang": "go",
+    "block_lines": 53,
+    "has_context.Context": true,
+    "has_sync.WaitGroup": true,
+    "has_range jobs": false,
+    "has_chan": true,
+    "issues": []
+   },
+   "wall_s": 2.19,
+   "completion_tokens": 695,
+   "reasoning_chars": 1310,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "rs1",
+   "category": "code",
+   "scores": {
+    "correctness": 4,
+    "modern_idiom": 5,
+    "clarity": 4,
+    "comment": "Missing timeout for individual tasks, needs improvement."
+   },
+   "facts": {
+    "block_lang": "rust",
+    "block_lines": 38,
+    "has_tokio::spawn": true,
+    "has_tokio::time::timeout": false,
+    "has_Result": true,
+    "issues": []
+   },
+   "wall_s": 1.72,
+   "completion_tokens": 315,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "sql1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation, clear, and modern."
+   },
+   "facts": {
+    "block_lang": "sql",
+    "block_lines": 45,
+    "has_window": true,
+    "has_partition": true,
+    "has_date_trunc": true,
+    "has_sum_window": true,
+    "issues": []
+   },
+   "wall_s": 1.92,
+   "completion_tokens": 486,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "k8s1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfectly meets all requirements."
+   },
+   "facts": {
+    "block_lang": "yaml",
+    "block_lines": 145,
+    "yaml_docs": 3,
+    "kinds": [
+     "Deployment",
+     "Service",
+     "HorizontalPodAutoscaler"
+    ],
+    "has_3_kinds": true,
+    "has_nonroot": true,
+    "has_probes": true,
+    "has_hpa_v2": true,
+    "has_cpu70": true,
+    "issues": []
+   },
+   "wall_s": 2.11,
+   "completion_tokens": 920,
+   "reasoning_chars": 0,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "dock1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect Dockerfile implementation."
+   },
+   "facts": {
+    "block_lang": "dockerfile",
+    "block_lines": 68,
+    "from_count": 2,
+    "has_user": true,
+    "has_healthcheck": true,
+    "has_uv": true,
+    "has_slim": true,
+    "issues": []
+   },
+   "wall_s": 8.37,
+   "completion_tokens": 1960,
+   "reasoning_chars": 4186,
+   "finish_reason": null
+  },
+  {
+   "mode": "on",
+   "id": "gh1",
+   "category": "code",
+   "scores": {
+    "correctness": 5,
+    "modern_idiom": 5,
+    "clarity": 5,
+    "comment": "Perfect implementation."
+   },
+   "facts": {
+    "block_lang": "yaml",
+    "block_lines": 37,
+    "yaml_docs": 1,
+    "has_pull_request": true,
+    "has_py312": true,
+    "has_ruff_mypy_pytest": true,
+    "has_uv": true,
+    "issues": []
+   },
+   "wall_s": 1.33,
+   "completion_tokens": 403,
+   "reasoning_chars": 553,
+   "finish_reason": null
+  }
+ ],
+ "sources": [
+  "D:/work/sweep-2027-01/out/s11-026-ext/{raw_off.json,raw_on.json,judged.json}",
+  "/var/lib/ollama/weights/qwen4-final/bench/extq/",
+  "D:/work/dnevnik/ai-team/s11-026-ext-quality.md"
+ ]
+}
