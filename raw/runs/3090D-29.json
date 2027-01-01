@@ -17,7 +17,7 @@
   "power": "power limit 320 W default (gpu-power-limit.timer), clock ceiling 1800 MHz; sweep at 370/270/320 W with the timer stopped; limit checked at every stage and restored to 320 W",
   "storage": "local SSD (/var/lib/ollama/weights/qwen4-final, ssd-pool virtual disk): cold start 64 s (manual) / 66 s (systemd); same checkpoint from the ZFS raidz2 HDD NFS pool took 275-300 s",
   "service": "qwen4-qe.service enabled, 127.0.0.1:8103 (served name qwen4); qwen4-vllm.service disabled; qwen4-shim.service now After=qwen4-qe.service",
-  "kv": "KV 4-bit, pool 2,709,504 tokens, 1,048,576 per conversation, 16 seats, KV in VRAM 9.54-9.59 GB per card, 1.55-1.6 GiB free per card idle"
+  "kv": "KV 4-bit, 1,048,576 per conversation, 16 seats, 16 slots; pool 2,322,432 tokens (8.17 GB per card) with rag-stand.service holding 1.35 GB on GPU0, 2,709,504 tokens (9.54-9.59 GB per card) when the card is free; 1.55-1.6 GiB free per card idle in the free-card boot"
  },
  "quality": {
   "pack8_medium_off": {
