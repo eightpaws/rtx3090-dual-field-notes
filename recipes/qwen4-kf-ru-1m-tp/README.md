@@ -1,5 +1,7 @@
 # qwen4-kf-ru-1m-tp: QEngine 2.7.3 recipe for Qwen4-35B-A3B on two RTX 3090s without NVLink
 
+Questions, flag fixes and rig reports: open a [Discussion](https://github.com/eightpaws/rtx3090-dual-field-notes/discussions) or an [issue](https://github.com/eightpaws/rtx3090-dual-field-notes/issues) in this repo, and quote the card number (3090D-29 / 3090D-30) or the recipe file you mean.
+
 Recipe name, token by token:
 - `qwen4`: Qwen/Qwen4-35B-A3B (Apache-2.0)
 - `kf`: QEngine A-KF checkpoint, [bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine](https://huggingface.co/bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine), the best quality/speed quant of the five measured in cards 3090D-16..20
