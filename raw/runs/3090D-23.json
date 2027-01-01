@@ -1,0 +1,392 @@
+{
+ "id": "3090D-23",
+ "config": "vLLM 0.36.0 PP=2 (TP=1) + MTP n=2, BATCH=16384, SEQS=32 for ladder, merged ru-fix lm_head, NVFP4 KV, PL 320, weights /var/lib/ollama/weights/bench-qwen4-vllm-rufix",
+ "versions": {
+  "vllm": "0.36.0 (latest on PyPI 01.01.2027)",
+  "driver": "620.85.02 both cards",
+  "torch_cuda": "torch 2.14.0+cu130, CUDA 13.5.1 (venv-vllm36)",
+  "gpu_unlock": "2.0.0",
+  "max_power_limit_reported": "380 W"
+ },
+ "power_sweep": {
+  "250": {
+   "nar": 191.6,
+   "code": 232.87,
+   "slots": {
+    "8": 699.3,
+    "16": 1154.4
+   },
+   "monitor": {
+    "vram_max": 18463,
+    "pwr_max": 249.89,
+    "temp_max": 67,
+    "pwr_sum": 24652.569999999996,
+    "pwr_n": 120,
+    "pwr_avg": 205.4
+   }
+  },
+  "290": {
+   "nar": 182.3,
+   "code": 233.03,
+   "slots": {
+    "8": 698.8,
+    "16": 1122.8
+   },
+   "monitor": {
+    "vram_max": 18463,
+    "pwr_max": 317.64,
+    "temp_max": 74,
+    "pwr_sum": 27157.439999999995,
+    "pwr_n": 124,
+    "pwr_avg": 219.0
+   }
+  },
+  "320": {
+   "nar": 193.63,
+   "code": 232.23,
+   "slots": {
+    "8": 700.3,
+    "16": 1168.0
+   },
+   "monitor": {
+    "vram_max": 18463,
+    "pwr_max": 319.8,
+    "temp_max": 75,
+    "pwr_sum": 26904.009999999995,
+    "pwr_n": 122,
+    "pwr_avg": 220.5
+   }
+  },
+  "350": {
+   "nar": 191.47,
+   "code": 229.83,
+   "slots": {
+    "8": 692.6,
+    "16": 1166.3
+   },
+   "monitor": {
+    "vram_max": 18463,
+    "pwr_max": 321.02,
+    "temp_max": 76,
+    "pwr_sum": 26833.740000000016,
+    "pwr_n": 122,
+    "pwr_avg": 219.9
+   }
+  },
+  "370": {
+   "nar": 198.73,
+   "code": 237.27,
+   "slots": {
+    "8": 688.5,
+    "16": 1200.4
+   },
+   "monitor": {
+    "vram_max": 18463,
+    "pwr_max": 331.0,
+    "temp_max": 76,
+    "pwr_sum": 26823.080000000005,
+    "pwr_n": 120,
+    "pwr_avg": 223.5
+   }
+  }
+ },
+ "concurrency_ladder_s32": {
+  "1": {
+   "agg": 169.4,
+   "reps": [
+    169.4,
+    165.1,
+    175.3
+   ],
+   "spread": 6.0,
+   "per_req": 169.4,
+   "ttft_p50": 0.077,
+   "ttft_p95": 0.077
+  },
+  "2": {
+   "agg": 222.8,
+   "reps": [
+    221.6,
+    288.1,
+    222.8
+   ],
+   "spread": 27.2,
+   "per_req": 111.4,
+   "ttft_p50": 0.157,
+   "ttft_p95": 0.157
+  },
+  "4": {
+   "agg": 395.7,
+   "reps": [
+    421.7,
+    385.9,
+    395.7
+   ],
+   "spread": 8.9,
+   "per_req": 98.9,
+   "ttft_p50": 0.234,
+   "ttft_p95": 0.235
+  },
+  "8": {
+   "agg": 722.4,
+   "reps": [
+    722.4,
+    753.3,
+    695.3
+   ],
+   "spread": 8.0,
+   "per_req": 90.3,
+   "ttft_p50": 0.262,
+   "ttft_p95": 0.27
+  },
+  "16": {
+   "agg": 1138.9,
+   "reps": [
+    1138.9,
+    1157.3,
+    1120.8
+   ],
+   "spread": 3.2,
+   "per_req": 71.2,
+   "ttft_p50": 0.298,
+   "ttft_p95": 0.314
+  },
+  "24": {
+   "agg": 1209.0,
+   "reps": [
+    1316.1,
+    1209.0,
+    1116.4
+   ],
+   "spread": 16.5,
+   "per_req": 50.4,
+   "ttft_p50": 0.308,
+   "ttft_p95": 3.254
+  },
+  "32": {
+   "agg": 1190.5,
+   "reps": [
+    1248.3,
+    1190.5,
+    1185.1
+   ],
+   "spread": 5.2,
+   "per_req": 37.2,
+   "ttft_p50": 0.365,
+   "ttft_p95": 3.998
+  }
+ },
+ "ladder_monitor": {
+  "vram_max": 18541,
+  "pwr_max": 319.89,
+  "temp_max": 76,
+  "pwr_sum": 35670.19999999999,
+  "pwr_n": 142,
+  "pwr_avg": 251.2
+ },
+ "mixed_load": {
+  "single": {
+   "prose_ru": {
+    "cat": "prose_ru",
+    "idx": 0,
+    "ttft": 0.138,
+    "sec": 3.331,
+    "tokens": 514,
+    "prompt_tokens": 43,
+    "decode_tps": 161.0,
+    "err": null
+   },
+   "code_en": {
+    "cat": "code_en",
+    "idx": 0,
+    "ttft": 0.096,
+    "sec": 0.582,
+    "tokens": 126,
+    "prompt_tokens": 64,
+    "decode_tps": 258.9,
+    "err": null
+   },
+   "chat_short": {
+    "cat": "chat_short",
+    "idx": 0,
+    "ttft": 0.075,
+    "sec": 0.151,
+    "tokens": 18,
+    "prompt_tokens": 37,
+    "decode_tps": 236.9,
+    "err": null
+   },
+   "json_ru": {
+    "cat": "json_ru",
+    "idx": 0,
+    "ttft": 0.085,
+    "sec": 0.596,
+    "tokens": 124,
+    "prompt_tokens": 44,
+    "decode_tps": 243.0,
+    "err": null
+   },
+   "rag_ru": {
+    "cat": "rag_ru",
+    "idx": 0,
+    "ttft": 1.126,
+    "sec": 1.189,
+    "tokens": 5,
+    "prompt_tokens": 10735,
+    "decode_tps": 79.5,
+    "err": null
+   }
+  },
+  "mix8": [
+   {
+    "rep": 0,
+    "wall_s": 3.73,
+    "tokens": 886,
+    "agg_tok_s": 237.5,
+    "ttft_p50": 0.574,
+    "ttft_p95": 0.577,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 128.1,
+     "code_en": 159.4,
+     "json_ru": 97.7,
+     "chat_short": 126.2,
+     "rag_ru": 92.6
+    }
+   },
+   {
+    "rep": 1,
+    "wall_s": 3.64,
+    "tokens": 852,
+    "agg_tok_s": 234.2,
+    "ttft_p50": 0.558,
+    "ttft_p95": 0.566,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 140.0,
+     "code_en": 128.3,
+     "json_ru": 99.3,
+     "chat_short": 75.4,
+     "rag_ru": 89.0
+    }
+   },
+   {
+    "rep": 2,
+    "wall_s": 3.51,
+    "tokens": 924,
+    "agg_tok_s": 263.0,
+    "ttft_p50": 0.57,
+    "ttft_p95": 0.573,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 114.7,
+     "code_en": 128.1,
+     "json_ru": 142.7,
+     "chat_short": 124.6,
+     "rag_ru": 93.0
+    }
+   }
+  ],
+  "mix16": [
+   {
+    "rep": 0,
+    "wall_s": 6.14,
+    "tokens": 1719,
+    "agg_tok_s": 280.0,
+    "ttft_p50": 1.073,
+    "ttft_p95": 1.079,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 83.1,
+     "code_en": 149.9,
+     "json_ru": 137.1,
+     "chat_short": 94.4,
+     "rag_ru": 65.1
+    }
+   },
+   {
+    "rep": 1,
+    "wall_s": 4.89,
+    "tokens": 1700,
+    "agg_tok_s": 347.4,
+    "ttft_p50": 1.031,
+    "ttft_p95": 1.039,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 105.0,
+     "code_en": 139.8,
+     "json_ru": 125.0,
+     "chat_short": 95.7,
+     "rag_ru": 61.4
+    }
+   },
+   {
+    "rep": 2,
+    "wall_s": 6.21,
+    "tokens": 1677,
+    "agg_tok_s": 270.2,
+    "ttft_p50": 1.045,
+    "ttft_p95": 1.052,
+    "errs": [],
+    "per_cat_decode": {
+     "prose_ru": 85.7,
+     "code_en": 150.3,
+     "json_ru": 132.7,
+     "chat_short": 104.4,
+     "rag_ru": 73.5
+    }
+   }
+  ]
+ },
+ "quality_pp": {
+  "benchlocal_medium_default_thinking": {
+   "passed": 67,
+   "score": 0.8933333333333333,
+   "total": 75
+  },
+  "packs": [
+   [
+    "toolcall-15",
+    14,
+    15
+   ],
+   [
+    "instructfollow-15",
+    14,
+    15
+   ],
+   [
+    "structoutput-15",
+    13,
+    15
+   ],
+   [
+    "dataextract-15",
+    13,
+    15
+   ],
+   [
+    "reasonmath-15",
+    15,
+    15
+   ]
+  ],
+  "judge_4runs_n24": {
+   "facts": 4.96,
+   "coherence": 4.75,
+   "russian": 4.83,
+   "code": 5.0,
+   "all": 4.88,
+   "defects": 1
+  },
+  "code_tests": "11/12",
+  "humaneval_plus_30_off_on": [
+   "29/30",
+   "30/30"
+  ],
+  "lcb_v6_30_off_on": [
+   "14/30",
+   "17/30"
+  ]
+ }
+}
