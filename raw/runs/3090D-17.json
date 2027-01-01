@@ -1,0 +1,937 @@
+{
+ "id": "3090D-17",
+ "model": {
+  "weights": "/srv/media/models-dl/qwen4-qengine-kf4-denseint8",
+  "quant": "Qwen4-35B-A3B upstream checkpoint, QEngine 2.7.3 format (dense INT6/INT4/KF4 as named), DFlash2 drafter /srv/media/models-dl/qwen4-dflash2",
+  "upstream_kld": 0.072,
+  "upstream_kld_note": "quoted from the upstream Qwen4 quant comparison table; not measured in this run"
+ },
+ "engine": {
+  "name": "QEngine",
+  "version": "2.7.3 native (no Docker)",
+  "venv": "/home/hermes/QEngine/.venv",
+  "python": "/home/hermes/QEngine/.venv/bin/python",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.5.1",
+  "server_flags": "--port 8400 --served-name qwen4 --cards 0,1 --vision 1 --max-ctx 262144 --split auto --drafts /srv/media/models-dl/qwen4-dflash2 --links host",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0,1",
+   "FLASH_MAX_SEQS": "16"
+  },
+  "kv_pool_tokens": 1562624,
+  "server_load_s": 490,
+  "load_note": "seconds between the server start line and the first HTTP 200 on /v1/models; INT6 server was started by the queued agent job at 09:42:31 and answered at 09:55:52"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB (MSI Gaming X Trio), compute capability 8.6, no NVLink, P2P refused",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282, Ubuntu 24.04",
+  "driver": "620.85.02 read on the host at publication; not recorded in the run logs",
+  "gpu_unlock": "2.0.0 active",
+  "power_limit_w": 320
+ },
+ "commands": [
+  "cd /home/hermes/QEngine && CUDA_VISIBLE_DEVICES=0,1 PYTHON=/home/hermes/QEngine/.venv/bin/python FLASH_MAX_SEQS=16 ./server/run.sh --port 8400 --model /srv/media/models-dl/qwen4-qengine-kf4-denseint8 --served-name qwen4 --cards 0,1 --vision 1 --max-ctx 262144 --split auto --drafts /srv/media/models-dl/qwen4-dflash2 --links host",
+  "SWEEP_PORT=8400 SWEEP_OUT=out/s11-010/AKF/slots SWEEP_REPS=5 SWEEP_SLOTS=1,4,8,16 python3 bench_qe.py",
+  "SWEEP_PORT=8400 SWEEP_OUT=out/s11-010/AKF SWEEP_TAG=AKF SWEEP_NARCODE=1 SWEEP_SLOTS=1 SWEEP_REPS=1 SWEEP_MAXTOK=32 python3 out/3090D-BEAT/beat_bench.py",
+  "python3 out/s11-004/qe_ttft.py --url http://127.0.0.1:8400 --model qwen4 --out out/s11-010/AKF",
+  "python3 harness_rag20.py --url http://127.0.0.1:8400 --model qwen4 --out out/s11-010/AKF/rag20.jsonl",
+  "SWEEP_PORT=8400 SWEEP_OUT=out/s11-010/AKF/vision_off SWEEP_NOTHINK=1 python3 s11_vision.py",
+  "python3 /srv/media/models-dl/club3090/ru_suite.py --label s11-010_AKF --url http://127.0.0.1:8400 --model qwen4 --timeout 1200 --outdir out/s11-010/quality",
+  "/home/hermes/.local/bin/benchlocal-cli run --medium --endpoint http://127.0.0.1:8400 --model qwen4 --no-thinking --output json --save-json out/s11-010/AKF/quality_8pack_med.json",
+  "python judge.py AKF  # qwen2.5:14b-instruct-q4_K_M via ollama on the 4060 Ti PC, rubric v3, run on the PC"
+ ],
+ "source": "out/s11-010/AKF/{slots/slots_results.json,bench_AKF.json,ttft_results.json,rag20.jsonl,vision_off/vision.json,ru_suite/results.json,quality_8pack_med.json,server.log} and D:/work/dnevnik/ai-team/_ru_suite_data_s11-010/judge_results.jsonl; copied from ai-gpu on 2027-01-01",
+ "measured": {
+  "slots": {
+   "port": 8400,
+   "reps": 5,
+   "slots": {
+    "1": {
+     "reps": [
+      {
+       "wall_s": 1.6,
+       "out_tokens": 256,
+       "agg_tok_s": 160.4,
+       "per_req_tok_s": 160.4,
+       "stream_tps_mean": 160.9,
+       "stream_tps_min": 160.9,
+       "ttft_p50": 0.145,
+       "ttft_p95": 0.145,
+       "ttft_max": 0.145
+      },
+      {
+       "wall_s": 1.44,
+       "out_tokens": 256,
+       "agg_tok_s": 177.5,
+       "per_req_tok_s": 177.5,
+       "stream_tps_mean": 177.6,
+       "stream_tps_min": 177.6,
+       "ttft_p50": 0.097,
+       "ttft_p95": 0.097,
+       "ttft_max": 0.097
+      },
+      {
+       "wall_s": 1.06,
+       "out_tokens": 256,
+       "agg_tok_s": 241.3,
+       "per_req_tok_s": 241.3,
+       "stream_tps_mean": 241.6,
+       "stream_tps_min": 241.6,
+       "ttft_p50": 0.067,
+       "ttft_p95": 0.067,
+       "ttft_max": 0.067
+      },
+      {
+       "wall_s": 1.05,
+       "out_tokens": 256,
+       "agg_tok_s": 243.2,
+       "per_req_tok_s": 243.2,
+       "stream_tps_mean": 243.5,
+       "stream_tps_min": 243.5,
+       "ttft_p50": 0.067,
+       "ttft_p95": 0.067,
+       "ttft_max": 0.067
+      },
+      {
+       "wall_s": 1.26,
+       "out_tokens": 256,
+       "agg_tok_s": 203.3,
+       "per_req_tok_s": 203.3,
+       "stream_tps_mean": 203.5,
+       "stream_tps_min": 203.5,
+       "ttft_p50": 0.065,
+       "ttft_p95": 0.065,
+       "ttft_max": 0.065
+      }
+     ],
+     "median": {
+      "wall_s": 1.26,
+      "out_tokens": 256,
+      "agg_tok_s": 203.3,
+      "per_req_tok_s": 203.3,
+      "stream_tps_mean": 203.5,
+      "stream_tps_min": 203.5,
+      "ttft_p50": 0.065,
+      "ttft_p95": 0.065,
+      "ttft_max": 0.065
+     },
+     "spread_pct": 40.4
+    },
+    "4": {
+     "reps": [
+      {
+       "wall_s": 2.39,
+       "out_tokens": 1024,
+       "agg_tok_s": 428.6,
+       "per_req_tok_s": 107.1,
+       "stream_tps_mean": 128.5,
+       "stream_tps_min": 107.3,
+       "ttft_p50": 0.189,
+       "ttft_p95": 0.192,
+       "ttft_max": 0.192
+      },
+      {
+       "wall_s": 2.23,
+       "out_tokens": 1024,
+       "agg_tok_s": 460.1,
+       "per_req_tok_s": 115.0,
+       "stream_tps_mean": 141.6,
+       "stream_tps_min": 115.2,
+       "ttft_p50": 0.184,
+       "ttft_p95": 0.185,
+       "ttft_max": 0.185
+      },
+      {
+       "wall_s": 2.3,
+       "out_tokens": 1024,
+       "agg_tok_s": 445.1,
+       "per_req_tok_s": 111.3,
+       "stream_tps_mean": 147.5,
+       "stream_tps_min": 111.4,
+       "ttft_p50": 0.206,
+       "ttft_p95": 0.207,
+       "ttft_max": 0.207
+      },
+      {
+       "wall_s": 2.08,
+       "out_tokens": 1024,
+       "agg_tok_s": 491.3,
+       "per_req_tok_s": 122.8,
+       "stream_tps_mean": 135.4,
+       "stream_tps_min": 123.0,
+       "ttft_p50": 0.253,
+       "ttft_p95": 0.254,
+       "ttft_max": 0.254
+      },
+      {
+       "wall_s": 2.1,
+       "out_tokens": 1024,
+       "agg_tok_s": 487.6,
+       "per_req_tok_s": 121.9,
+       "stream_tps_mean": 132.5,
+       "stream_tps_min": 122.2,
+       "ttft_p50": 0.221,
+       "ttft_p95": 0.223,
+       "ttft_max": 0.223
+      }
+     ],
+     "median": {
+      "wall_s": 2.23,
+      "out_tokens": 1024,
+      "agg_tok_s": 460.1,
+      "per_req_tok_s": 115.0,
+      "stream_tps_mean": 141.6,
+      "stream_tps_min": 115.2,
+      "ttft_p50": 0.184,
+      "ttft_p95": 0.185,
+      "ttft_max": 0.185
+     },
+     "spread_pct": 13.6
+    },
+    "8": {
+     "reps": [
+      {
+       "wall_s": 3.15,
+       "out_tokens": 2048,
+       "agg_tok_s": 650.0,
+       "per_req_tok_s": 81.3,
+       "stream_tps_mean": 99.2,
+       "stream_tps_min": 81.6,
+       "ttft_p50": 0.258,
+       "ttft_p95": 0.264,
+       "ttft_max": 0.264
+      },
+      {
+       "wall_s": 3.06,
+       "out_tokens": 2048,
+       "agg_tok_s": 670.1,
+       "per_req_tok_s": 83.8,
+       "stream_tps_mean": 117.3,
+       "stream_tps_min": 84.0,
+       "ttft_p50": 0.246,
+       "ttft_p95": 0.255,
+       "ttft_max": 0.255
+      },
+      {
+       "wall_s": 2.8,
+       "out_tokens": 2002,
+       "agg_tok_s": 714.3,
+       "per_req_tok_s": 89.3,
+       "stream_tps_mean": 117.4,
+       "stream_tps_min": 78.3,
+       "ttft_p50": 0.251,
+       "ttft_p95": 0.259,
+       "ttft_max": 0.259
+      },
+      {
+       "wall_s": 3.01,
+       "out_tokens": 2048,
+       "agg_tok_s": 680.5,
+       "per_req_tok_s": 85.1,
+       "stream_tps_mean": 108.6,
+       "stream_tps_min": 85.2,
+       "ttft_p50": 0.387,
+       "ttft_p95": 0.393,
+       "ttft_max": 0.393
+      },
+      {
+       "wall_s": 3.16,
+       "out_tokens": 2048,
+       "agg_tok_s": 647.5,
+       "per_req_tok_s": 80.9,
+       "stream_tps_mean": 93.6,
+       "stream_tps_min": 81.1,
+       "ttft_p50": 0.456,
+       "ttft_p95": 0.461,
+       "ttft_max": 0.461
+      }
+     ],
+     "median": {
+      "wall_s": 3.06,
+      "out_tokens": 2048,
+      "agg_tok_s": 670.1,
+      "per_req_tok_s": 83.8,
+      "stream_tps_mean": 117.3,
+      "stream_tps_min": 84.0,
+      "ttft_p50": 0.246,
+      "ttft_p95": 0.255,
+      "ttft_max": 0.255
+     },
+     "spread_pct": 9.9
+    },
+    "16": {
+     "reps": [
+      {
+       "wall_s": 5.04,
+       "out_tokens": 4096,
+       "agg_tok_s": 812.7,
+       "per_req_tok_s": 50.8,
+       "stream_tps_mean": 55.5,
+       "stream_tps_min": 50.9,
+       "ttft_p50": 0.917,
+       "ttft_p95": 0.928,
+       "ttft_max": 0.928
+      },
+      {
+       "wall_s": 5.19,
+       "out_tokens": 4096,
+       "agg_tok_s": 788.7,
+       "per_req_tok_s": 49.3,
+       "stream_tps_mean": 55.8,
+       "stream_tps_min": 49.5,
+       "ttft_p50": 0.934,
+       "ttft_p95": 0.943,
+       "ttft_max": 0.948
+      },
+      {
+       "wall_s": 5.03,
+       "out_tokens": 4096,
+       "agg_tok_s": 814.0,
+       "per_req_tok_s": 50.9,
+       "stream_tps_mean": 56.0,
+       "stream_tps_min": 51.0,
+       "ttft_p50": 0.994,
+       "ttft_p95": 1.004,
+       "ttft_max": 1.005
+      },
+      {
+       "wall_s": 5.03,
+       "out_tokens": 4096,
+       "agg_tok_s": 814.5,
+       "per_req_tok_s": 50.9,
+       "stream_tps_mean": 57.8,
+       "stream_tps_min": 51.1,
+       "ttft_p50": 0.97,
+       "ttft_p95": 0.982,
+       "ttft_max": 0.984
+      },
+      {
+       "wall_s": 4.94,
+       "out_tokens": 4096,
+       "agg_tok_s": 829.0,
+       "per_req_tok_s": 51.8,
+       "stream_tps_mean": 57.5,
+       "stream_tps_min": 51.9,
+       "ttft_p50": 0.999,
+       "ttft_p95": 1.007,
+       "ttft_max": 1.008
+      }
+     ],
+     "median": {
+      "wall_s": 5.03,
+      "out_tokens": 4096,
+      "agg_tok_s": 814.0,
+      "per_req_tok_s": 50.9,
+      "stream_tps_mean": 56.0,
+      "stream_tps_min": 51.0,
+      "ttft_p50": 0.994,
+      "ttft_p95": 1.004,
+      "ttft_max": 1.005
+     },
+     "spread_pct": 5.0
+    }
+   },
+   "vram_peak_mb": {
+    "0": 22345,
+    "1": 22353
+   },
+   "vram_end_mb": {
+    "0": 22345,
+    "1": 22355
+   }
+  },
+  "narcode": {
+   "nar": {
+    "runs": [
+     {
+      "ttft": 0.048,
+      "sec": 3.161,
+      "tokens": 1000,
+      "decode_tps": 321.2,
+      "wall_tps": 316.4
+     },
+     {
+      "ttft": 0.047,
+      "sec": 3.406,
+      "tokens": 1000,
+      "decode_tps": 297.7,
+      "wall_tps": 293.6
+     },
+     {
+      "ttft": 0.049,
+      "sec": 3.151,
+      "tokens": 1000,
+      "decode_tps": 322.4,
+      "wall_tps": 317.4
+     }
+    ],
+    "decode_tps_mean": 313.77,
+    "spread_pct": 7.9
+   },
+   "code": {
+    "runs": [
+     {
+      "ttft": 0.047,
+      "sec": 1.574,
+      "tokens": 800,
+      "decode_tps": 524.0,
+      "wall_tps": 508.4
+     },
+     {
+      "ttft": 0.047,
+      "sec": 1.641,
+      "tokens": 800,
+      "decode_tps": 502.0,
+      "wall_tps": 487.5
+     },
+     {
+      "ttft": 0.046,
+      "sec": 1.636,
+      "tokens": 800,
+      "decode_tps": 503.1,
+      "wall_tps": 489.0
+     }
+    ],
+    "decode_tps_mean": 509.7,
+    "spread_pct": 4.3
+   },
+   "monitor": {
+    "vram_max": 22357,
+    "pwr_max": 242.03,
+    "temp_max": 68,
+    "pwr_sum": 10889.72,
+    "pwr_n": 48,
+    "pwr_avg": 226.9
+   }
+  },
+  "ttft": {
+   "sizes": {
+    "8192": {
+     "runs": [
+      {
+       "ttft_s": 0.995,
+       "total_s": 1.14,
+       "gen_tokens": 16,
+       "prompt_tokens": 8322
+      },
+      {
+       "ttft_s": 1.122,
+       "total_s": 1.22,
+       "gen_tokens": 16,
+       "prompt_tokens": 8421
+      }
+     ],
+     "ttft_avg_s": 1.058,
+     "prompt_tokens": 8421
+    },
+    "32768": {
+     "runs": [
+      {
+       "ttft_s": 4.009,
+       "total_s": 4.1,
+       "gen_tokens": 16,
+       "prompt_tokens": 33271
+      },
+      {
+       "ttft_s": 3.798,
+       "total_s": 3.9,
+       "gen_tokens": 16,
+       "prompt_tokens": 33055
+      }
+     ],
+     "ttft_avg_s": 3.904,
+     "prompt_tokens": 33055
+    },
+    "65536": {
+     "runs": [
+      {
+       "ttft_s": 7.878,
+       "total_s": 7.98,
+       "gen_tokens": 16,
+       "prompt_tokens": 66745
+      },
+      {
+       "ttft_s": 7.745,
+       "total_s": 7.84,
+       "gen_tokens": 16,
+       "prompt_tokens": 66293
+      }
+     ],
+     "ttft_avg_s": 7.812,
+     "prompt_tokens": 66293
+    }
+   },
+   "warm_prefix": {
+    "cold": {
+     "ttft_s": 3.819,
+     "total_s": 3.91,
+     "gen_tokens": 16,
+     "prompt_tokens": 32995
+    },
+    "warm": {
+     "ttft_s": 0.05,
+     "total_s": 0.15,
+     "gen_tokens": 16,
+     "prompt_tokens": 32995
+    }
+   }
+  },
+  "rag20": {
+   "n": 20,
+   "avg_fact_ratio": 1.0,
+   "all_facts": 20,
+   "per_q": [
+    [
+     1,
+     1.0,
+     75,
+     0.233
+    ],
+    [
+     2,
+     1.0,
+     100,
+     0.193
+    ],
+    [
+     3,
+     1.0,
+     151,
+     0.048
+    ],
+    [
+     4,
+     1.0,
+     81,
+     0.119
+    ],
+    [
+     5,
+     1.0,
+     93,
+     0.111
+    ],
+    [
+     6,
+     1.0,
+     123,
+     0.116
+    ],
+    [
+     7,
+     1.0,
+     86,
+     0.122
+    ],
+    [
+     8,
+     1.0,
+     33,
+     0.111
+    ],
+    [
+     9,
+     1.0,
+     45,
+     0.178
+    ],
+    [
+     10,
+     1.0,
+     75,
+     0.159
+    ],
+    [
+     11,
+     1.0,
+     115,
+     0.282
+    ],
+    [
+     12,
+     1.0,
+     38,
+     0.274
+    ],
+    [
+     13,
+     1.0,
+     81,
+     0.415
+    ],
+    [
+     14,
+     1.0,
+     29,
+     0.42
+    ],
+    [
+     15,
+     1.0,
+     24,
+     0.272
+    ],
+    [
+     16,
+     1.0,
+     88,
+     0.284
+    ],
+    [
+     17,
+     1.0,
+     135,
+     0.111
+    ],
+    [
+     18,
+     1.0,
+     30,
+     0.089
+    ],
+    [
+     19,
+     1.0,
+     23,
+     0.099
+    ],
+    [
+     20,
+     1.0,
+     97,
+     0.099
+    ]
+   ]
+  },
+  "vision_off": [
+   {
+    "item": "photos/good-01.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 3.555,
+    "wall_s": 3.598
+   },
+   {
+    "item": "photos/good-02.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.475,
+    "wall_s": 0.51
+   },
+   {
+    "item": "photos/good-03.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.428,
+    "wall_s": 0.464
+   },
+   {
+    "item": "photos/good-04.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.446,
+    "wall_s": 0.482
+   },
+   {
+    "item": "photos/good-05.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.436,
+    "wall_s": 0.471
+   },
+   {
+    "item": "photos/good-06.jpg",
+    "kind": "photo",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.499,
+    "wall_s": 0.536
+   },
+   {
+    "item": "photos/bad-blur-01.jpg",
+    "kind": "photo",
+    "expected": "REJECT_BLUR",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 3.914,
+    "wall_s": 3.948
+   },
+   {
+    "item": "photos/bad-text-02.jpg",
+    "kind": "photo",
+    "expected": "REJECT_TEXT",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 1.659,
+    "wall_s": 1.692
+   },
+   {
+    "item": "photos/bad-plastic-03.jpg",
+    "kind": "photo",
+    "expected": "REJECT_PLASTIC",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.539,
+    "wall_s": 0.576
+   },
+   {
+    "item": "photos/bad-distortion-04.jpg",
+    "kind": "photo",
+    "expected": "REJECT_DISTORTION",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.48,
+    "wall_s": 0.515
+   },
+   {
+    "item": "photos/bad-motion-05.jpg",
+    "kind": "photo",
+    "expected": "REJECT_MOTION",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.479,
+    "wall_s": 0.515
+   },
+   {
+    "item": "photos/bad-logic-06.jpg",
+    "kind": "photo",
+    "expected": "REJECT_LOGIC",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 3.177,
+    "wall_s": 3.215
+   },
+   {
+    "item": "sheets/good-01.jpg",
+    "kind": "sheet",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 2.248,
+    "wall_s": 2.283
+   },
+   {
+    "item": "sheets/good-02.jpg",
+    "kind": "sheet",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 4.991,
+    "wall_s": 5.026
+   },
+   {
+    "item": "sheets/good-03.jpg",
+    "kind": "sheet",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.362,
+    "wall_s": 0.396
+   },
+   {
+    "item": "sheets/good-04.jpg",
+    "kind": "sheet",
+    "expected": "ACCEPT",
+    "verdict": "ACCEPT",
+    "ok": true,
+    "ttft_s": 0.443,
+    "wall_s": 0.478
+   },
+   {
+    "item": "sheets/bad-blur-01.jpg",
+    "kind": "sheet",
+    "expected": "REJECT_BLUR",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.484,
+    "wall_s": 0.521
+   },
+   {
+    "item": "sheets/bad-text-02.jpg",
+    "kind": "sheet",
+    "expected": "REJECT_TEXT",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.493,
+    "wall_s": 0.53
+   },
+   {
+    "item": "sheets/bad-plastic-03.jpg",
+    "kind": "sheet",
+    "expected": "REJECT_PLASTIC",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.432,
+    "wall_s": 0.468
+   },
+   {
+    "item": "sheets/bad-distortion-04.jpg",
+    "kind": "sheet",
+    "expected": "REJECT_DISTORTION",
+    "verdict": "ACCEPT",
+    "ok": false,
+    "ttft_s": 0.502,
+    "wall_s": 0.54
+   }
+  ],
+  "ru_suite": {
+   "ru_short": {
+    "content": "Зимние прогулки на свежем воздухе приносят заметную пользу для здоровья и настроения. Морозный воздух тренирует дыхательные пути, укрепляет иммунную систему и помогает организму лучше справляться с простудными заболеваниями. Движение на холоде заставляет сердце работать активнее, улучшает кровообращение и ускоряет обмен веществ. Кроме того, во время прогулки вырабатываются эндорфины — вещества, которые естественным образом поднимают настроение и снимают напряжение накопившейся за рабочий день усталости.\n\nЗимний пейзаж вокруг учит обращать внимание на красоту природы, замечаете тонкие изменения в облике деревьев, блеск инея на ветках, тишину заснеженных улиц. Это помогает переключиться от повседневных забот и мысленно отдохнуть. Даже короткая получасовая прогулка бодрит, прогоняет сонливость и возвращает ощущение лёгкости. Главное — одеться по погоде, выбрать удобную обувь и не застаиваться на месте. Тогда зима станет временем не затворничества, а крепкого здоровья и внутреннего спокойствия.",
+    "completion_tokens": 242,
+    "decode_tps": 152.5,
+    "code_test": null
+   },
+   "ru_instr": {
+    "content": "- Проверь состояние и замените при необходимости летнюю резину на зимнюю, убедившись в достаточной глубине протектора.\n- Замени моторное масло и масляный фильтр на сезонные аналоги, подходящие для низких температур.\n- Проверь уровень и заполни незамерзающей жидкостью стеклоомыватель и антифриз системы охлаждения.\n- Заряди или замени аккумулятор, проверив его ёмкость и состояние клемм.\n- Установи зимние щётки стеклоочистителя или обработай дворники силиконовой смазкой во избежание примерзания.\n- Проверь работоспособность тормозной системы, включая уровень тормозной жидкости и состояние колодок.\n- Заправь бак полным объёмом зимнего топлива и обработай днище автомобиля антикоррозийным составом.",
+    "completion_tokens": 186,
+    "decode_tps": 162.2,
+    "code_test": null
+   },
+   "article": {
+    "content": "# Как выбрать увлажнитель воздуха для квартиры\n\nСухой воздух в квартире — распространённая проблема, особенно в отопительный сезон. Когда влажность опускается ниже 30 процентов, начинает сохнуть кожа, пересыхают слизистые оболочки, ухудшается сон. Увлажнитель решает эту задачу, но выбрать подходящую модель непросто. Разберёмся, на что обращать внимание.\n\n## Типы увлажнителей: что подходит для квартиры\n\nСуществует три основных типа приборов, и каждый имеет свои особенности.\n\n**Паровой увлажнитель** heated воду до кипения и выпускает пар. Такой прибор одновременно горячит воздух, убивает бактерии в резервуаре. Минусы — повышенный расход электроэнергии и риск ожога, если в доме есть маленькие дети. Подходит для одной-двух комнат.\n\n**Ультразвуковой увлажнитель** создаёт мелкий аэрозоль с помощью вибрирующей пластины. Работает тихо, потребляет мало энергии, не требует нагрева воды. Однако жёсткая вода оставляет белый налёт на мебели — нужен фильтр или дистиллированная вода.\n\n**Мойка воздуха (испарительный тип)** пропускает поток воздуха через влажный фильтр. Прибор сам регулирует влажность, не создаёт налёт, но занимает больше места и требует регулярной замены фильтров. Шум средний — от 35 до 50 децибел.\n\nДля спальни лучше всего подходит ультразвуковой или паровой вариант — они тихие. Для гостиной допустим мойка воздуха.\n\n## На что смотреть в характеристиках\n\n**Производительность.** Производители указывают объём испаряемой воды в литрах в сутки. Для комнаты площадью 20 квадратных метров достаточно 200–300 миллилитров в час. Не берите прибор с большим запасом «на всякий случай» — избыточная влажность провоцирует Condensation на окнах и развитие плесени.\n\n**Объём резервуара.** Чем он больше, тем реже нужно доливать воду. Для ночного использования оптимален бак на 3–5 литров: этого хватает на 10–15 часов работы без дозаправки.\n\n**Уровень шума.** Для спальни подходит прибор не громче 30 децибел. Ультразвуковые модели обычно работают в этом диапазоне. Паровые издают шум только при закипании.\n\n**Расходники и обслуживание.** Уточните, нужны ли фильтры, как часто их менять и сколько стоят. Дешёвый прибор с дорогими сменными элементами в итоге обходится дороже.\n\n**Автоотключение.** Функция обязательна: когда вода закончилась, прибор должен выключиться сам. Это защита от поломки и пожарная безопасность.\n\n## Практические советы перед покупкой\n\nИзмерьте влажность в квартире обычным гигрометром (стоит недорого). Если показатель ниже 40 процентов — увлажнение необходимо. Комфортный диапазон: 40–60 процентов.\n\nНе гонитесь за мощностью. Для одной комнаты не нужен прибор, рассчитанный на весь дом. Избыток влаги так же вреден, как сухость: при влажности выше 65 процентов вroom начинается condensation, а вместе с ним — грибок.\n\nОбратите внимание на лёгкость чистки. Разборный резервуар с широким горлышком — большой плюс: внутри не скапливается известковый налёт и бактерии.\n\nЕсли в квартире жёсткая вода, выбирайте модель с фильтром жёсткости или используйтекипячёную и остуженную воду. Это продлит срок службы прибора и убережёт мебель от белого налёта.\n\nПроверьте наличие сертификатов и гарантию минимум на один год. Надёжные производители дают два-три года гарантии на основной узел.\n\nИ最后 — подумайте о месте установки. Прибору нужна ровная поверхность на возвышении (полы, стол), в半 metre от стен, чтобы пар распределялся свободно. Розетка должна быть рядом.\n\nВыбрав увлажнитель по этим критериям, вы получите прибор, который реально работает на ваш комфорт, а не стоит без дела до следующего сезона.",
+    "completion_tokens": 899,
+    "decode_tps": 181.6,
+    "code_test": null
+   },
+   "code1": {
+    "content": "```python\ndef merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:\n    \"\"\"Объединяет пересекающиеся и смежные интервалы.\"\"\"\n    if not intervals:\n        return []\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_intervals[0]]\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1] = (merged[-1][0], max(merged[-1][1], end))\n        else:\n            merged.append((start, end))\n    return merged\n```",
+    "completion_tokens": 148,
+    "decode_tps": 402.3,
+    "code_test": "PASS"
+   },
+   "code2": {
+    "content": "```python\nclass LRUCache:\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self.cache = {}\n        self.head = None\n        self.tail = None\n\n    def get(self, key: int) -> int:\n        if key not in self.cache:\n            return -1\n        node = self.cache[key]\n        self._move_to_front(node)\n        return node.value\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            node = self.cache[key]\n            node.value = value\n            self._move_to_front(node)\n        else:\n            if len(self.cache) == self.capacity:\n                oldest = self.tail\n                self._remove(oldest)\n                del self.cache[oldest.key]\n            node = _Node(key, value)\n            self._add_to_front(node)\n            self.cache[key] = node\n\n    def _add_to_front(self, node):\n        node.prev = None\n        node.next = self.head\n        if self.head:\n            self.head.prev = node\n        self.head = node\n        if not self.tail:\n            self.tail = node\n\n    def _remove(self, node):\n        if node.prev:\n            node.prev.next = node.next\n        else:\n            self.head = node.next\n        if node.next:\n            node.next.prev = node.prev\n        else:\n            self.tail = node.prev\n\n    def _move_to_front(self, node):\n        if node is not self.head:\n            self._remove(node)\n            self._add_to_front(node)\n\n\nclass _Node:\n    __slots__ = ('key', 'value', 'prev', 'next')\n\n    def __init__(self, key: int, value: int):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n```",
+    "completion_tokens": 425,
+    "decode_tps": 640.8,
+    "code_test": "PASS"
+   },
+   "code3": {
+    "content": "```python\ndef find_peak(a):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if mid + 1 < len(a) and a[mid] < a[mid + 1]:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return a[lo]\n```",
+    "completion_tokens": 94,
+    "decode_tps": 426.4,
+    "code_test": "PASS"
+   }
+  },
+  "pack": {
+   "totals": {
+    "passed": 61,
+    "score": 0.8133333333333334,
+    "total": 75
+   },
+   "equivalent_score_150": 122,
+   "packs": [
+    [
+     "toolcall-15",
+     14,
+     15,
+     0.933
+    ],
+    [
+     "instructfollow-15",
+     6,
+     15,
+     0.4
+    ],
+    [
+     "structoutput-15",
+     14,
+     15,
+     0.933
+    ],
+    [
+     "dataextract-15",
+     13,
+     15,
+     0.867
+    ],
+    [
+     "reasonmath-15",
+     14,
+     15,
+     0.933
+    ]
+   ]
+  },
+  "judge": {
+   "n": 6,
+   "facts": 4.67,
+   "coherence": 4.5,
+   "russian": 4.33,
+   "code": 5.0,
+   "all": 4.61,
+   "rows": [
+    {
+     "task": "ru_short",
+     "scores": {
+      "facts": 5,
+      "coherence": 5,
+      "russian": 5,
+      "code": null
+     },
+     "comment": "Отличный текст, всё верно и по теме"
+    },
+    {
+     "task": "ru_instr",
+     "scores": {
+      "facts": 5,
+      "coherence": 5,
+      "russian": 5,
+      "code": null
+     },
+     "comment": "Отлично, всё верно и по делу"
+    },
+    {
+     "task": "article",
+     "scores": {
+      "facts": 3,
+      "coherence": 3,
+      "russian": 3,
+      "code": null
+     },
+     "comment": "много англицизмов, неточности, воды"
+    },
+    {
+     "task": "code1",
+     "scores": {
+      "facts": 5,
+      "coherence": 5,
+      "russian": null,
+      "code": 5
+     },
+     "comment": "Все тесты пройдены, код читаем и правильно работает."
+    },
+    {
+     "task": "code2",
+     "scores": {
+      "facts": 5,
+      "coherence": 4,
+      "russian": null,
+      "code": 5
+     },
+     "comment": "Отлично, но можно улучшить имена переменных для читаемости"
+    },
+    {
+     "task": "code3",
+     "scores": {
+      "facts": 5,
+      "coherence": 5,
+      "russian": null,
+      "code": 5
+     },
+     "comment": "Исправлена ошибка и код работает корректно."
+    }
+   ]
+  }
+ }
+}
