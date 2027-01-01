@@ -6,7 +6,7 @@ staged through pinned host memory. Every number was measured on this pair, not c
 Negative results are published on purpose: the broken Russian of one fast model is as useful to know as the
 speed of the others.
 
-Closed experiments: **20** - 3 positive, 15 mixed, 1 negative, 1 with no measurable verdict.
+Closed experiments: **21** - 3 positive, 16 mixed, 1 negative, 1 with no measurable verdict.
 
 ## Test rig
 
@@ -43,6 +43,7 @@ Closed experiments: **20** - 3 positive, 15 mixed, 1 negative, 1 with no measura
 | [3090D-18](results/3090D-18.md) | Qwen4-35B-A3B AutoRound W4A16 on QEngine 2.7.3 (two 3090s): 201/464/653/840 agg tok/s, 8-pack 114/150, rag20 0.967 | **Mixed.** AutoRound W4A16 is a speed peer of A-KF (201 / 464 / 653 / 840 agg tok/s) but loses on quality proxies (8-pack 114 against 122, rag20 0.967 against 1.000), so it is not the checkpoint to pick over A-KF. |
 | [3090D-19](results/3090D-19.md) | Qwen4-35B-A3B A (INT4-DenseINT8) on QEngine 2.7.3 (two 3090s): 187/425/625/782 agg tok/s, 8-pack 114/150, best vision 8/12 photos | **Mixed.** The original A checkpoint is superseded by A-KF: equal or better on every measured axis except vision photos (8/12 against 6/12), where it leads among five weak results; it is the slowest at slots and TTFT and 8-pack stays at 114/150. |
 | [3090D-20](results/3090D-20.md) | Qwen4-35B-A3B B (INT4-DenseINT4) on QEngine 2.7.3 (two 3090s): fastest c=1 (342/542 nar/code) and 693 at 8 slots, but 8-pack 112/150 | **Mixed.** B buys at most +6 to +9 % single-stream decode and a slightly bigger KV pool with the lowest quality proxies of the five (8-pack 112/150, Russian judge 3.33, 16 slots worse than A-KF), so it is not worth it for a quality-first deployment. |
+| [3090D-21](results/3090D-21.md) | Qwen4-35B-A3B on vLLM 0.36.0 with merged Russian LoRA, NVFP4 KV and a 16384-token batch: 177/432/643/895 agg tok/s, TTFT 1.33/5.39/11.03 s, Russian judge 5.00, 8-pack 68/75 thinking on | **Mixed.** On two 3090s vLLM 0.36.0 gets both speed and Russian prose from one config once the ru-fix LoRA is merged into lm_head instead of run as a runtime adapter (runtime LoRA cost 20-22 % at c=1) and max-num-batched-tokens is raised to 16384: Russian judge 5.00 with 0 formal defects, code 5.00 (8/9 unit tests, one FAIL is the ambiguous intervals wording), 8-pack 68/75 thinking on, 176.7/431.5/642.5/894.6 agg tok/s at 1/4/8/16 slots; it still trails QEngine A-KF by 4-13 % at 1-8 slots and by 26-41 % on TTFT 8k/32k/64k. |
 
 ## Method in one paragraph
 

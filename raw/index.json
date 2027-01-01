@@ -118,5 +118,11 @@
     "title": "Qwen4-35B-A3B B (INT4-DenseINT4) on QEngine 2.7.3 (two 3090s): fastest c=1 (342/542 nar/code) and 693 at 8 slots, but 8-pack 112/150",
     "result_type": "mixed",
     "verdict": "B buys at most +6 to +9 % single-stream decode and a slightly bigger KV pool with the lowest quality proxies of the five (8-pack 112/150, Russian judge 3.33, 16 slots worse than A-KF), so it is not worth it for a quality-first deployment."
+  },
+  {
+    "id": "3090D-21",
+    "title": "Qwen4-35B-A3B on vLLM 0.36.0 with merged Russian LoRA, NVFP4 KV and a 16384-token batch: 177/432/643/895 agg tok/s, TTFT 1.33/5.39/11.03 s, Russian judge 5.00, 8-pack 68/75 thinking on",
+    "result_type": "mixed",
+    "verdict": "On two 3090s vLLM 0.36.0 gets both speed and Russian prose from one config once the ru-fix LoRA is merged into lm_head instead of run as a runtime adapter (runtime LoRA cost 20-22 % at c=1) and max-num-batched-tokens is raised to 16384: Russian judge 5.00 with 0 formal defects, code 5.00 (8/9 unit tests, one FAIL is the ambiguous intervals wording), 8-pack 68/75 thinking on, 176.7/431.5/642.5/894.6 agg tok/s at 1/4/8/16 slots; it still trails QEngine A-KF by 4-13 % at 1-8 slots and by 26-41 % on TTFT 8k/32k/64k."
   }
 ]
