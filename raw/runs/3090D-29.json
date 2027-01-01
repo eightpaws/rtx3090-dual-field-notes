@@ -121,7 +121,8 @@
     303.1
    ],
    "vram_max_mib": 22823,
-   "temp_max_c": 71
+   "temp_max_c": 71,
+   "code_bench_passes": "1 pass only"
   },
   "270": {
    "limit_verified_at_each_stage": true,
@@ -162,12 +163,13 @@
     270.0
    ],
    "vram_max_mib": 22823,
-   "temp_max_c": 72
+   "temp_max_c": 72,
+   "code_bench_passes": "1 pass only"
   },
   "320": {
    "limit_verified_at_each_stage": true,
    "nar_decode_club_bench": 382.0,
-   "code_decode_club_bench": 732.79,
+   "code_decode_club_bench": 666.18,
    "slots_median": {
     "1": 219.2,
     "2": 402.9,
@@ -204,7 +206,15 @@
    ],
    "vram_max_mib": 22823,
    "temp_max_c": 72,
-   "code_decode_rerun": 636.93
+   "code_decode_rerun": 636.93,
+   "code_decode_club_bench_passes": [
+    732.79,
+    636.93,
+    624.51,
+    652.86,
+    683.82
+   ],
+   "code_decode_note": "5 passes at 320 W; the 732.8 first pass is top-tail draft-acceptance noise (temp 0.6, acceptance 3.7-7.1), not a 320 W effect"
   }
  },
  "efficiency": {
