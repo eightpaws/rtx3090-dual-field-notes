@@ -1,0 +1,425 @@
+{
+ "id": "3090D-22",
+ "model": {
+  "weights": "/var/lib/ollama/weights/bench-qwen4-vllm-rufix (W4A16 AutoRound, lm_head with ru-fix LoRA rank 1 alpha 1 merged offline)",
+  "drafter": "MTP n=2 (speculative_config method mtp, index_share_for_mtp_iteration true)"
+ },
+ "engine": {
+  "name": "vLLM",
+  "version": "0.36.0",
+  "venv": "/home/hermes/venv-vllm36",
+  "pp_flags": "--pipeline-parallel-size 2 --tensor-parallel-size 1 --max-model-len 470000 --gpu-memory-utilization 0.93 --kv-offloading-size 32 --max-num-seqs 16 --max-num-batched-tokens 16384 --limit-mm-per-prompt image:1 video:0 --kv-cache-dtype nvfp4 --speculative-config mtp n=2 --hf-overrides Qwen4MoeForConditionalGeneration --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 --port 8303 --host 127.0.0.1",
+  "env": {
+   "NCCL_P2P_DISABLE": "1",
+   "VLLM_USE_FLASHINFER_SAMPLER": "0",
+   "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+   "OMP_NUM_THREADS": "1",
+   "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB": "128"
+  },
+  "server_ready": "12:52:16 (PP+MTP2, TAG q4v2_ppm2); PP without spec 12:46:59"
+ },
+ "rig": {
+  "gpus": "2 x RTX 3090 24 GB, no NVLink, P2P refused (PP transport logged: NCCL, 'PP GPUs are not all directly connected')",
+  "host": "Proxmox VE VM 200 (ai-gpu), EPYC 7282",
+  "driver": "620.85.02",
+  "gpu_unlock": "2.0.0",
+  "power_limit_w": 320
+ },
+ "measured": {
+  "club_bench": {
+   "club_bench_b16384": {
+    "nar_decode": 203.97,
+    "nar_wall": 200.72,
+    "code_decode": 255.63,
+    "code_wall": 249.45,
+    "prefill_90k": 5676.72,
+    "ttft_90k_ms": 1759,
+    "decode_90k": 183.45
+   },
+   "club_bench_pp2": {
+    "nar_decode": 125.44,
+    "nar_wall": 122.75,
+    "code_decode": 127.64,
+    "code_wall": 124.06,
+    "prefill_90k": 9536.92,
+    "ttft_90k_ms": 1060,
+    "decode_90k": 125.87
+   },
+   "club_bench_ppm2": {
+    "nar_decode": 193.32,
+    "nar_wall": 190.23,
+    "code_decode": 234.52,
+    "code_wall": 229.06,
+    "prefill_90k": 9629.97,
+    "ttft_90k_ms": 1062,
+    "decode_90k": 159.37
+   }
+  },
+  "slots": {
+   "tp_b16384": {
+    "1": {
+     "median": 176.7,
+     "reps": [
+      177.2,
+      176.7,
+      176.6
+     ],
+     "spread": 0.3,
+     "ttft_p50": 0.073
+    },
+    "4": {
+     "median": 431.5,
+     "reps": [
+      419.0,
+      431.5,
+      451.6
+     ],
+     "spread": 7.5,
+     "ttft_p50": 0.283
+    },
+    "8": {
+     "median": 642.5,
+     "reps": [
+      642.5,
+      636.9,
+      645.8
+     ],
+     "spread": 1.4,
+     "ttft_p50": 0.311
+    },
+    "16": {
+     "median": 894.6,
+     "reps": [
+      894.6,
+      929.6,
+      841.7
+     ],
+     "spread": 9.9,
+     "ttft_p50": 0.347
+    }
+   },
+   "ppm2": {
+    "1": {
+     "median": 167.3,
+     "reps": [
+      159.2,
+      167.3,
+      172.9
+     ],
+     "spread": 8.2,
+     "ttft_p50": 0.088
+    },
+    "4": {
+     "median": 362.5,
+     "reps": [
+      362.5,
+      359.0,
+      381.0
+     ],
+     "spread": 6.0,
+     "ttft_p50": 0.261
+    },
+    "8": {
+     "median": 735.1,
+     "reps": [
+      735.1,
+      751.6,
+      731.0
+     ],
+     "spread": 2.8,
+     "ttft_p50": 0.258
+    },
+    "16": {
+     "median": 1179.6,
+     "reps": [
+      1155.5,
+      1179.6,
+      1183.7
+     ],
+     "spread": 2.4,
+     "ttft_p50": 0.295
+    }
+   },
+   "ppm3": {
+    "1": {
+     "median": 158.5,
+     "reps": [
+      158.3,
+      159.2,
+      158.5
+     ],
+     "spread": 0.6,
+     "ttft_p50": 0.079
+    }
+   }
+  },
+  "nar_code_beat": {
+   "tp_b4096": {
+    "nar": null,
+    "code": null
+   },
+   "tp_b8192": {
+    "nar": 204.23,
+    "code": 258.53
+   },
+   "tp_b16384": {
+    "nar": 209.27,
+    "code": 254.03
+   },
+   "ppm2": {
+    "nar": null,
+    "code": null
+   },
+   "ppm3": {
+    "nar": 185.53,
+    "code": 247.5
+   }
+  },
+  "monitor": {
+   "tp_b16384": {
+    "vram_max": 22707,
+    "pwr_max": 237.69,
+    "temp_max": 68,
+    "pwr_sum": 32202.789999999997,
+    "pwr_n": 144,
+    "pwr_avg": 223.6
+   },
+   "ppm2": {
+    "vram_max": 22219,
+    "pwr_max": 319.19,
+    "temp_max": 74,
+    "pwr_sum": 14594.359999999999,
+    "pwr_n": 62,
+    "pwr_avg": 235.4
+   },
+   "ppm3": {
+    "vram_max": 18335,
+    "pwr_max": 261.08,
+    "temp_max": 68,
+    "pwr_sum": 19038.14,
+    "pwr_n": 94,
+    "pwr_avg": 202.5
+   }
+  },
+  "ttft_pp_8k_32k_64k": {
+   "tested_at": "2027-01-01T13:37:51+0300",
+   "reps": 3,
+   "sizes": {
+    "8192": {
+     "prompt_tokens": 8314,
+     "runs": [
+      {
+       "ttft_s": 0.896,
+       "total_s": 0.99
+      },
+      {
+       "ttft_s": 0.918,
+       "total_s": 1.02
+      },
+      {
+       "ttft_s": 0.878,
+       "total_s": 0.97
+      }
+     ],
+     "ttft_p50": 0.896,
+     "ttft_p95": 0.918,
+     "ttft_min": 0.878,
+     "ttft_max": 0.918,
+     "errors": []
+    },
+    "32768": {
+     "prompt_tokens": 33019,
+     "runs": [
+      {
+       "ttft_s": 2.625,
+       "total_s": 2.7
+      },
+      {
+       "ttft_s": 2.675,
+       "total_s": 2.75
+      },
+      {
+       "ttft_s": 2.653,
+       "total_s": 2.73
+      }
+     ],
+     "ttft_p50": 2.653,
+     "ttft_p95": 2.675,
+     "ttft_min": 2.625,
+     "ttft_max": 2.675,
+     "errors": []
+    },
+    "65536": {
+     "prompt_tokens": 66066,
+     "runs": [
+      {
+       "ttft_s": 4.591,
+       "total_s": 4.69
+      },
+      {
+       "ttft_s": 4.637,
+       "total_s": 4.73
+      },
+      {
+       "ttft_s": 4.629,
+       "total_s": 4.72
+      }
+     ],
+     "ttft_p50": 4.629,
+     "ttft_p95": 4.637,
+     "ttft_min": 4.591,
+     "ttft_max": 4.637,
+     "errors": []
+    }
+   }
+  },
+  "kv_pp_line": [
+   "GPU KV cache size: 1,065,587 tokens, Maximum concurrency for 470,000 tokens per request: 2.27x"
+  ],
+  "code_packs": {
+   "code_he_off_pp": {
+    "passed": 29,
+    "n": 30,
+    "wall": 38.3
+   },
+   "code_he_on_pp": {
+    "passed": 30,
+    "n": 30,
+    "wall": 48.6
+   },
+   "code_lcb_off_pp": {
+    "passed": 14,
+    "n": 30,
+    "wall": 286.3
+   },
+   "code_lcb_on_pp": {
+    "passed": 17,
+    "n": 30,
+    "wall": 1094.9
+   }
+  },
+  "pack_medium": {
+   "off": {
+    "totals": {
+     "passed": 59,
+     "score": 0.7866666666666666,
+     "total": 75
+    },
+    "packs": [
+     [
+      "toolcall-15",
+      14,
+      15
+     ],
+     [
+      "instructfollow-15",
+      8,
+      15
+     ],
+     [
+      "structoutput-15",
+      13,
+      15
+     ],
+     [
+      "dataextract-15",
+      13,
+      15
+     ],
+     [
+      "reasonmath-15",
+      12,
+      15
+     ]
+    ]
+   },
+   "on": {
+    "totals": {
+     "passed": 68,
+     "score": 0.9066666666666666,
+     "total": 75
+    },
+    "packs": [
+     [
+      "toolcall-15",
+      14,
+      15
+     ],
+     [
+      "instructfollow-15",
+      15,
+      15
+     ],
+     [
+      "structoutput-15",
+      13,
+      15
+     ],
+     [
+      "dataextract-15",
+      13,
+      15
+     ],
+     [
+      "reasonmath-15",
+      15,
+      15
+     ]
+    ]
+   }
+  },
+  "speed_facts": {
+   "mtp_accept_n2": "num_drafts 6299, accepted 8391 -> 1.33/draft, 2.33 tokens/step",
+   "mtp_accept_n3": "num_drafts 3684, accepted 6055 -> 1.64/draft, 2.64 tokens/step",
+   "prefill_10k/90k_tok_s": {
+    "tp_b16384": [
+     5676.72,
+     5425.62
+    ],
+    "pp2_no_spec": [
+     9536.92,
+     15505.94
+    ],
+    "ppm2": [
+     9629.97,
+     14870.89
+    ]
+   },
+   "ttft_10k_90k_s": {
+    "tp_b16384": [
+     1.759,
+     17.204
+    ],
+    "pp2_no_spec": [
+     1.06,
+     6.02
+    ],
+    "ppm2": [
+     1.062,
+     6.053
+    ]
+   },
+   "decode_10k_90k": {
+    "tp_b16384": [
+     173.94,
+     183.45
+    ],
+    "pp2_no_spec": [
+     128.68,
+     125.87
+    ],
+    "ppm2": [
+     209.58,
+     159.37
+    ]
+   }
+  }
+ },
+ "club_rows_cited": {
+  "A+DFlash2_1.7.2_2x3090": "363.62/550.03 decode",
+  "club_QEngine_dual_D3_DFlash2_(QENGINE.md:343)": "418.85/611.94 decode",
+  "club_vllm_dual_2x3090_NVLink": "191.46/212.99 decode",
+  "our_qengine_273_AKF_noP2P": "313.8/509.7 decode (3090D-17)"
+ },
+ "notes": "PP run used the same merged weights; quality numbers (judge RU 5.00, rag20 20/20, 8-pack medium on 68/75 off 59/75) were measured on TP2 b16384 with identical weights; club code packs ran with the code-reasoning verifier locally (no Docker, per owner's instruction)."
+}
