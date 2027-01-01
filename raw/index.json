@@ -130,5 +130,11 @@
     "title": "Qwen4-35B-A3B on vLLM 0.36.0 over pipeline parallel (PP=2, no P2P) on two 3090s: 167/363/735/1180 agg tok/s at 1/4/8/16 slots, TTFT 0.90/2.65/4.63 s, prefill 9630/14871 tok/s; club bench decode 193/235; HumanEval+ 29-30/30, LiveCodeBench v6 14-17/30",
     "result_type": "mixed",
     "verdict": "On two RTX 3090s without P2P, pipeline-parallel vLLM 0.36.0 (PP=2, MTP n=2, NVFP4 KV, merged ru-fix lm_head, BATCH=16384) removes the per-layer host all-reduce of TP=2: prefill 9630/14871 tok/s against 5677/5426 (TTFT 64k 4.63 s against 11.03 s), 8/16 slots 735/1180 against 643/895, at the cost of single-stream decode 193.3/234.5 against 204.0/255.6 (club bench.sh) and 4 slots 362.5 against 431.5; KV pool 1,065,587 tokens (2.27x at 470k). In the club's own bench.sh our vLLM 193-204/235-256 sits at or above the club's vLLM dual-3090 row (191.46/212.99, NVLink NV4, custom AR on, MTP n=1, 290 W); the club's QEngine 418.85/611.94 (docs/engines/QENGINE.md, dual D3 + DFlash2) is a different engine with DFlash2 (accept 2.5-5.1) and D3, not reachable here (P2P refused in the VM). Code packs (club scenarios, club verifier, no Docker): HumanEval+ 29/30 off and 30/30 on, LiveCodeBench v6 14/30 off and 17/30 on."
+  },
+  {
+    "id": "3090D-23",
+    "title": "Qwen4-35B-A3B on vLLM 0.36.0 PP=2: power limit 250-370 W is neutral (205-223 W drawn), concurrency saturates at 16 slots (1139 agg tok/s), mixed heterogeneous load 238/280 agg tok/s, club-recipe medium 67/75, judge ALL 4.88",
+    "result_type": "mixed",
+    "verdict": "PP=2 + MTP n=2 with BATCH=16384 is not power-bound: 250 W gives the same nar/code (191.6/232.9) and 16-slot throughput (1154) as 320 W (193.6/232.2, 1168), with draw 205-223 W average and 67-76 C; 370 W adds at most 2-3 %. Throughput saturates at 16 concurrent sequences (1139 agg tok/s; 24 and 32 add nothing and push p95 TTFT to 3.3-4.0 s). Mixed heterogeneous load (prose, code, short chat, JSON, RAG 10.7k-token prefix) gives 237.5 agg tok/s at 8 and 280.0 at 16, 0 errors; single-stream RAG TTFT 1.13 s. Quality on the same server: club benchlocal medium (per-pack default thinking) 67/75, judge over 4 runs ALL 4.88 (facts 4.96, coherence 4.75, Russian 4.83, code 5.00) with one word-count boundary defect, code tests 11/12, HumanEval+ 29-30/30, LCB v6 14-17/30 - no drop against TP=2."
   }
 ]
