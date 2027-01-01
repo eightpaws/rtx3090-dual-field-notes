@@ -169,9 +169,9 @@
   },
   {
     "id": "3090D-29",
-    "title": "Qwen4-35B-A3B KF-RU-1M-TP: QEngine 2.7.3 recipe for two 3090s without NVLink - 8-pack 132-140, judge 4.89, 1M context, 382/637 nar/code, TTFT 0.82/2.89/5.88 s, 64 s cold start; better quality than the club recipe, nar and prefill bounded by PCIe 3.0",
+    "title": "Qwen4-35B-A3B KF-RU-1M-TP: QEngine 2.7.3 recipe for two 3090s without NVLink - 8-pack 135 median, judge 4.89, 1M context, 394/677 nar/code (3-pass mean), TTFT 0.78/3.01/5.96 s, 64 s cold start; better quality than the club recipe, nar and prefill bounded by PCIe 3.0",
     "result_type": "mixed",
-    "verdict": "On two 3090s without NVLink this is the recipe to keep: `qwen4-kf-ru-1m-tp` beats the club Qwen4 recipe on quality (8-pack off +24 points, judge at the vLLM level, 1M context where the club slug defaults to 262k), matches or beats it on code speed, and is reproducible from public A-KF + a 0.5 MB lm_head LoRA (ru-fix optional). Narrative and prefill trail the club figures because their reference rig has an NVLink bridge and 390 W while this pair is PCIe 3.0 x16 (P2P 13.1 GB/s): D3, their long-prompt path, was measured here at 7.2k tok/s prefill against 11.3k for TP, hence `--split tp`. Power: keep 320 W; neither 370 W nor 270 W changes decoded speed materially."
+    "verdict": "On two 3090s without NVLink this is the recipe to keep: `qwen4-kf-ru-1m-tp` beats the club Qwen4 recipe on quality (8-pack off +24 points, judge at the vLLM level, 1M context where the club slug defaults to 262k), is 10.6 % faster on code, and is reproducible from public A-KF + a 0.5 MB lm_head LoRA (ru-fix optional, package in recipes/qwen4-kf-ru-1m-tp/). Prefill and narrative trail the reference rig for different reasons: prefill -33 % is the interconnect (their NVLink bridge vs PCIe 3.0 x16, P2P 13.1 GB/s; D3, their long-prompt path, measured here at 7.2k tok/s against 11.3k for TP, hence `--split tp`); narrative -5.8 % is interconnect plus the other differences in the published row (AutoRound W4A16 vs A-KF, QEngine 1.7.3/2.1.0 vs 2.7.3, FP8 vs 4-bit KV, canonical presence_penalty 0.0 vs the 1.5 server default our bench inherits), not the 390 W cap: decode was flat from 270 to 370 W here. Power: keep 320 W; neither 370 W nor 270 W changes decoded speed materially."
   },
   {
     "id": "3090D-30",

@@ -1,15 +1,16 @@
 [Unit]
-Description=Qwen4-35B-A3B QEngine final (A-KF+ru-fix, TP, KV4 1M, 2x3090, port 8103)
+Description=Qwen4-35B-A3B QEngine recipe qwen4-kf-ru-1m-tp (TP, KV4 1M, 2x3090, port 8103)
 After=network-online.target
 Wants=network-online.target
-Conflicts=qwen4-vllm.service
 
 [Service]
 Type=simple
 User=root
 Group=root
-WorkingDirectory=/home/hermes/QEngine
-ExecStart=/usr/local/bin/qwen4-qe-start
+# Point these three paths at your install (package dir, QEngine checkout, log file):
+WorkingDirectory=/opt/QEngine
+EnvironmentFile=/opt/qwen4-kf-ru-1m-tp/final.env
+ExecStart=/opt/qwen4-kf-ru-1m-tp/start.sh /var/log/qwen4-qe.log
 KillMode=mixed
 TimeoutStopSec=45
 Restart=no

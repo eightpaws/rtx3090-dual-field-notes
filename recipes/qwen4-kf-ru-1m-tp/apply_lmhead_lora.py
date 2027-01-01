@@ -4,7 +4,7 @@
 Why this exists: `qengine_convert.py --lora` refuses when the BF16 source revision
 differs from the one the base checkpoint manifest was built from (Qwen4-35B-A3B:
 the MTP layer changed between revisions). When the adapter touches only lm_head,
-no conversion is needed: QwenEngine stores lm_head.weight as pass-through BF16 in
+no conversion is needed: QEngine stores lm_head.weight as pass-through BF16 in
 base.safetensors, so the merge is exactly W' = W + (alpha/r) * B @ A in fp32 with
 one bf16 rounding. Every other tensor stays byte-identical.
 
@@ -43,13 +43,11 @@ def main():
 
     base = os.path.join(a.ckpt, "base.safetensors")
     with safe_open(base, "pt") as f:
-        info = f.get_slice(a.key) if False else None
-        old_shape = None
+        meta = f.metadata() or {"format": "pt"}
         old = f.get_tensor(a.key)
     if old.shape != delta.shape:
         sys.exit(f"shape mismatch: lm_head {tuple(old.shape)} vs delta {tuple(delta.shape)}")
     new = (old.float() + delta).to(torch.bfloat16)
-    d = (new.float() - old.float())
     print(f"r={r} alpha={alpha} key={a.key} shape={tuple(old.shape)}")
     print(f"delta absmax={delta.abs().max().item():.5f} rel_norm={delta.norm().item()/old.float().norm().item():.4f}")
     print(f"old absmax={old.float().abs().max().item():.5f} new absmax={new.float().abs().max().item():.5f}")
@@ -61,7 +59,7 @@ def main():
         sys.exit(f"{a.key} not found in {base}")
     w[a.key] = new
     tmp = base + ".new"
-    save_file(w, tmp, metadata={"format": "pt"})
+    save_file(w, tmp, metadata=meta)
     n0 = os.path.getsize(base); n1 = os.path.getsize(tmp)
     os.replace(tmp, base)
     print(f"written {base} ({n0} -> {n1} bytes, {len(w)} tensors)")
