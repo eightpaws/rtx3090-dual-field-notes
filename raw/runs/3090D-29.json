@@ -122,9 +122,9 @@
    ],
    "vram_max_mib": 22823,
    "temp_max_c": 71,
-   "code_bench_passes": "1 pass only",
    "nar_decode_club_bench_sd": 6.3,
-   "code_decode_club_bench_sd": 23.1
+   "code_decode_club_bench_sd": 23.1,
+   "bench_passes": 3
   },
   "270": {
    "limit_verified_at_each_stage": true,
@@ -166,9 +166,9 @@
    ],
    "vram_max_mib": 22823,
    "temp_max_c": 72,
-   "code_bench_passes": "1 pass only",
    "nar_decode_club_bench_sd": 2.2,
-   "code_decode_club_bench_sd": 30.4
+   "code_decode_club_bench_sd": 30.4,
+   "bench_passes": 3
   },
   "320": {
    "limit_verified_at_each_stage": true,
@@ -213,7 +213,8 @@
    "code_decode_rerun": 636.93,
    "code_decode_note": "mean of 3 passes (5 runs each) at 320 W; earlier 5 code-only passes at 320 W gave 666 mean (624-733); all within draft-acceptance noise",
    "nar_decode_club_bench_sd": 9.9,
-   "code_decode_club_bench_sd": 52.2
+   "code_decode_club_bench_sd": 52.2,
+   "bench_passes": 3
   }
  },
  "efficiency": {
@@ -236,12 +237,13 @@
   "verify_full": "all pass, vision 4/4"
  },
  "deltas_vs_club_at_320W": {
-  "nar_pct": -8.8,
-  "code_pct": "+4.1 (rerun 636.9) / +19.8 (first pass 732.8)",
-  "prefill_10k_pct": -32.4,
-  "prefill_90k_pct": -33.3,
-  "pack8_off_points": "+21..+29 (median 135 vs 111)",
-  "note": "club reference has NVLink and 390 W; D3 (their prefill path) measured slower than TP here on PCIe 3.0: prefill 7.2k vs 11.3k tok/s and TTFT-8k 2.01 s vs 0.80 s"
+  "basis": "3-pass means vs published club numbers (418.85 nar, 611.94 code, 16,097 / 16,956 prefill)",
+  "nar_pct": -5.8,
+  "code_pct": 10.7,
+  "prefill_10k_pct": -32.5,
+  "prefill_90k_pct": -33.5,
+  "pack8_off_points": "+24 (135 vs 111)",
+  "note": "club row: AutoRound W4A16 dual, QEngine 1.7.3/2.1.0, FP8 KV, 390 W, NVLink, canonical presence_penalty 0.0; ours inherits server default 1.5"
  },
  "rejected_knobs": [
   "--split auto (D3): TTFT 8k 2.01 s vs 0.80 s; prefill 90k 7.2k vs 11.3k tok/s; drives 7.5 GB peer staging per pass at 13.1 GB/s",
@@ -251,10 +253,12 @@
   "FLASH_DFLASH_COSTS x1.5: no change (374.7 / 611.6)",
   "--prefill-chunk 4096/6144/8192: no change in TP",
   "FLASH_COMM=ce: slots 8/16 679/930 vs 792/1144 on p2p",
-  "kv-bits 8: pool 1.57M vs 2.71M, quality within noise",
-  "PL 370 W: decode unchanged (avg draw ~250 W), prefill +1.5 %; PL 270 W: prefill -3.4 %, slots16 -5 %; keep 320 W",
+  "kv-bits 8: pool 1.57M vs 2.71M; 8-pack 135-140 vs 132-136, judge 4.72 (n=1) vs 4.89 (n=2) - slightly lower within spread; engine docs KL 0.072->0.074, MTP acceptance ~-3%; keep FP8 if 1M reach matters (83% vs 91%)",
+  "PL 370 W: decode unchanged within noise (avg draw ~254 W), prefill <=+1.3 %; PL 270 W: prefill -2.1/-3.0 %, slots-16 best -3.9 %; keep 320 W",
   "sampling presence_penalty 1.5 in thinking default: no measurable pack8 change (noise)",
-  "FLASH_LOAD_THREADS=24: cold start 71 s vs 64-75 s on default 8 (phase is engine-bound, not disk)"
+  "--mtp-k 3: nar 373.1 and 378.8 (2 passes) vs baseline 385-405 (mean 394.5); rejected",
+  "FLASH_LOAD_THREADS=24: cold start 71 s vs 64-75 s on default 8 (phase is engine-bound, not disk)",
+  "FLASH_HEAD4R=32 / 4M lookup corpus: not measured (HEAD4R=16 and 1M corpus already default; expected <1% and repeats only)"
  ],
  "sources": [
   "/var/lib/ollama/weights/qwen4-final/bench/summary.md",
@@ -262,7 +266,8 @@
   "/var/lib/ollama/weights/qwen4-final/bench/club_<W>.log",
   "/var/lib/ollama/weights/qwen4-final/bench/bench_<W>w.json",
   "/var/lib/ollama/weights/qwen4-final/bench/ttft_<W>/",
-  "D:/work/dnevnik/ai-team/s11-025-qe-kf-rufix.md"
+  "D:/work/dnevnik/ai-team/s11-025-qe-kf-rufix.md",
+  "/var/lib/ollama/weights/qwen4-final/bench/summary.md"
  ],
  "efficiency_note": "agg16 best-of-5 divided by whole-run average draw (W); tokens per Wh = value x 3600",
  "recipe_package": "recipes/qwen4-kf-ru-1m-tp/",
@@ -317,7 +322,21 @@
    "draw_avg_max_W": [
     254.5,
     303.1
-   ]
+   ],
+   "ttft_ranges": {
+    "8192": [
+     0.75,
+     0.78
+    ],
+    "32768": [
+     2.84,
+     3.08
+    ],
+    "65536": [
+     5.76,
+     6.01
+    ]
+   }
   },
   "270": {
    "nar_mean_sd": [
@@ -369,7 +388,21 @@
    "draw_avg_max_W": [
     250.6,
     270.0
-   ]
+   ],
+   "ttft_ranges": {
+    "8192": [
+     0.78,
+     0.84
+    ],
+    "32768": [
+     2.99,
+     3.18
+    ],
+    "65536": [
+     6.02,
+     6.25
+    ]
+   }
   },
   "320": {
    "nar_mean_sd": [
@@ -421,13 +454,50 @@
    "draw_avg_max_W": [
     254.0,
     305.4
-   ]
+   ],
+   "ttft_ranges": {
+    "8192": [
+     0.76,
+     0.81
+    ],
+    "32768": [
+     2.88,
+     3.11
+    ],
+    "65536": [
+     5.83,
+     6.06
+    ]
+   }
   }
  },
  "load": {
   "cold_s": "64-75",
+  "systemd_s": 66,
   "warm_restart_s": "21-25",
   "warm_settings": "FLASH_WEIGHTS_COLD=0, FLASH_KV_ARCHIVE_GB=24",
-  "disk": "NVMe ZFS mirror ssd-pool (2x Samsung MZVL21T0HCLR)"
- }
+  "disk": "NVMe ZFS mirror ssd-pool (2x Samsung MZVL21T0HCLR); list of disks is not visible to zfs tools inside VM 200",
+  "load_threads_tested": "8 and 24 gave the same cold start (71 s)"
+ },
+ "host_buffers": {
+  "ngram_int8_gb": 20.8,
+  "head_bf16_rows_gb": 0.51,
+  "pinned_prefixes_gb": 7.9,
+  "archive_measured_gb": 47.7,
+  "archive_default_gb": 24,
+  "archive_evictions_32_stream_mixed": 249
+ },
+ "idle": {
+  "vram_used_mib": 22397,
+  "free_gib_per_card": "1.55-1.6",
+  "kv_pool_free_boot": [
+   2709504,
+   2724864
+  ]
+ },
+ "dflash": {
+  "acceptance_tokens_per_step": "3.7-7.1",
+  "step_ms": "6.7-8.9"
+ },
+ "serving_io": "read_bytes delta 0 over 40 requests (3090D-30); experts 10,496 in VRAM, 0 host, 0 disk; KV in VRAM"
 }
