@@ -252,7 +252,7 @@
   "FLASH_MAX_SEQS=32 + FLASH_BATCH_ROWS=32: better only at 20-32 streams (1216/1346/1450 vs 1050/1110/1300), equal at 1-16, VRAM free drops to 225 MiB in mixed load; 16 seats chosen (target up to 16)",
   "FLASH_DFLASH_ADAPT=0: nar 367.5 / code 546.2 vs 380 / 628",
   "FLASH_DFLASH_COSTS x1.5: no change (374.7 / 611.6)",
-  "--prefill-chunk 4096/6144/8192: no change in TP",
+  "--prefill-chunk 4096/6144/8192 alone: no change in TP (the combined long-prompt profile with --prefill-chunk-idle 8192 --burst-wait 20 --long-share 0.5 is accepted, see long_prompt_prefill_profile)",
   "FLASH_COMM=ce: slots 8/16 679/930 vs 792/1144 on p2p",
   "kv-bits 8: pool 1.57M vs 2.71M; 8-pack 135-140 vs 132-136, judge 4.72 (n=1) vs 4.89 (n=2) - slightly lower within spread; engine docs KL 0.072->0.074, MTP acceptance ~-3%; keep FP8 if 1M reach matters (83% vs 91%)",
   "PL 370 W: decode unchanged within noise (avg draw ~254 W), prefill <=+1.3 %; PL 270 W: prefill -2.1/-3.0 %, slots-16 best -3.9 %; keep 320 W",
@@ -501,5 +501,60 @@
   "step_ms": "6.7-8.9"
  },
  "serving_io": "read_bytes delta 0 over 40 requests (3090D-30); experts 10,496 in VRAM, 0 host, 0 disk; KV in VRAM",
- "does_not_show_extra": "gpu-unlock locked/unlocked A/B of QEngine 2.7.3 itself (all QE numbers are with the unlock active)"
+ "does_not_show_extra": "gpu-unlock locked/unlocked A/B of QEngine 2.7.3 itself (all QE numbers are with the unlock active)",
+ "long_prompt_prefill_profile": {
+  "harness": "/root/q4_long4.py: 4 concurrent Russian RAG-like prompts, 8338 prompt tokens, 64 output tokens, 3 rounds per pass; plus 1 x 32K prompt; port 8103",
+  "baseline": {
+   "passes": 5,
+   "rounds": 15,
+   "wall_s_mean": 4.95,
+   "wall_s_range": [
+    4.49,
+    6.01
+   ],
+   "ttft_p50_s_mean": 3.47,
+   "ttft_max_s_mean": 4.7,
+   "ttft_32k_s_mean": 3.01,
+   "passes_2_5": {
+    "wall_s_mean": 4.81,
+    "ttft_p50_s_mean": 3.39,
+    "ttft_max_s_mean": 4.57
+   },
+   "control_after_restore_passes_3_5": {
+    "wall_s_mean": 4.89,
+    "ttft_p50_s_mean": 3.43,
+    "ttft_max_s_mean": 4.64
+   }
+  },
+  "flags": "--prefill-chunk 4096 --prefill-chunk-idle 8192 --burst-wait 20 --long-share 0.5",
+  "with_flags": {
+   "passes": 4,
+   "rounds": 12,
+   "wall_s_mean": 3.87,
+   "wall_s_range": [
+    3.64,
+    4.29
+   ],
+   "ttft_p50_s_mean": 2.64,
+   "ttft_max_s_mean": 3.61,
+   "ttft_32k_s_mean": 3.03,
+   "passes_2_4": {
+    "wall_s_mean": 3.8,
+    "ttft_p50_s_mean": 2.58,
+    "ttft_max_s_mean": 3.55
+   }
+  },
+  "delta_vs_baseline_passes_2_5_pct": {
+   "wall": -19.5,
+   "ttft_p50": -22.1,
+   "ttft_max": -21.0
+  },
+  "delta_vs_control_after_restore_pct": {
+   "wall": -20.9,
+   "ttft_p50": -23.0,
+   "ttft_max": -22.2
+  },
+  "verdict": "accepted and enabled in the qwen4-qe launcher and recipe start.sh on 2027-01-02; 32K single prompt unchanged",
+  "raw_logs": "ai-gpu:/srv/media/model-sweep/2027-01/out/dual-qwen4/prefill-flags"
+ }
 }
